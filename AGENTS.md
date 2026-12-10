@@ -53,6 +53,8 @@ DB 구조, 권한(RLS), 마이그레이션은 웹 저장소에 있고, 이 저�
 - 바탕은 옅은 회색(`C.canvas`), 내용은 흰 블록(`C.paper`)으로 나누고 블록 사이는 8px 회색 틈.
 - iOS 26부터 헤더가 투명(Liquid Glass)이라, 화면의 가장 바깥 `ScrollView`/`FlatList`에는 꼭
   `contentInsetAdjustmentBehavior="automatic"`을 넣습니다. 없으면 내용이 헤더 밑으로 들어가 겹칩니다.
+- 헤더 오른쪽 버튼(검색·로그인)은 아이폰에서 `IosHeaderButtons`(`Stack.Toolbar`, 시스템 버튼)로 그립니다.
+  `headerRight`에 View를 직접 넣으면 iOS 26에서 버튼들이 유리 캡슐 하나에 끼어 겹칩니다. 안드로이드·웹은 `headerRightFor`.
 - 빨강(`maple`)은 단풍잎, 글쓰기·글 올리기 버튼, 댓글 수에만.
 - 글자 굵기는 400/500/600만. 메타 정보는 가운뎃점 대신 간격(`gap`)으로 나눕니다.
 - 문구는 있는 그대로 ("로그인", "글 올리기"). 광고 문구, 이모지, 화살표(→)를 붙이지 않습니다.

@@ -1,14 +1,14 @@
 // 홈 (포털형, 웹과 같은 구성): 지역 바로가기(+ 내 지역) → 최신 글 → 인기 글 → 게시판별 최신 글 → 한인 뉴스
 import { useCallback, useState } from "react";
 import { Link, Stack, useFocusEffect } from "expo-router";
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { BOARDS, PROVINCES, provinceByCode } from "@/lib/constants";
 import { useAuth } from "@/lib/auth";
 import { BoardIcon } from "@/components/BoardIcon";
 import { getNews, type NewsItem } from "@/lib/news";
 import { POST_LIST_SELECT, supabase, type PostListItem } from "@/lib/supabase";
 import { Empty, NewsRow, PostRow, SectionTitle, TextLink } from "@/components/ui";
-import { HeaderUser } from "@/components/HeaderUser";
+import { IosHeaderButtons, headerRightFor } from "@/components/HeaderUser";
 import { Logo } from "@/components/Logo";
 import { C } from "@/lib/theme";
 
@@ -49,9 +49,10 @@ export default function Home() {
       <Stack.Screen
         options={{
           headerTitle: () => <Logo />,
-          headerRight: () => <HeaderUser />,
+          headerRight: headerRightFor,
         }}
       />
+      {Platform.OS === "ios" && <IosHeaderButtons />}
       <ScrollView
         contentInsetAdjustmentBehavior="automatic" 
         refreshControl={
