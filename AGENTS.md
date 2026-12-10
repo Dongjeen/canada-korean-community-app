@@ -43,7 +43,8 @@ DB 구조, 권한(RLS), 마이그레이션은 웹 저장소에 있고, 이 저�
 - 쓰기는 모두 DB 함수로만 합니다: `start_conversation`, `send_message`, `mark_conversation_read`, `leave_conversation`,
   `unread_conversation_count`. 테이블에 직접 insert/update하면 권한 에러가 납니다 (차단·횟수 제한·길이를 DB가 검사).
 - 에러는 코드로: `MS001` 차단, `MS002` 너무 자주, `MS003` 내 글, `MS004` 없음, `MS005` 상대가 나감 → `src/lib/messages.ts`의 문장.
-- 대화방은 화면이 보이는 동안 5초마다 새로 읽습니다. 쪽지 신고는 `reports`에 `target_type: "message"`.
+- 대화방은 화면이 보이는 동안 5초마다 새로 읽습니다. 읽음 기록은 `await`로 저장을 기다린 뒤 `emitMessagesRead()`로
+  헤더 숫자를 다시 세게 합니다 (기다리지 않으면 답장해야만 숫자가 사라짐). 내 쪽지 아래 "안 읽음"/"읽음"은 `isReadByOther`. 쪽지 신고는 `reports`에 `target_type: "message"`.
 - 홈의 상자마다 "더보기"(`MoreLink`): 최신 글 `/all`, 인기 글 `/all?sort=views&period=week`, 게시판 상자 `/all?board=`, 뉴스 `/news`.
   `/all`은 캐나다 전체 목록(`findArea`, `CANADA`). 글쓰기에서 지역을 고르게 함.
 

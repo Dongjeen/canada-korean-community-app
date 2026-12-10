@@ -6,6 +6,7 @@ import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
+import { onMessagesRead } from "@/lib/messages";
 import { C } from "@/lib/theme";
 
 export function HeaderUser() {
@@ -41,7 +42,9 @@ function MessagesLink() {
     load();
     const timer = setInterval(load, 60_000);
     const sub = AppState.addEventListener("change", (st) => st === "active" && load());
+    const off = onMessagesRead(load); // 대화방에서 읽음이 저장되면 바로 다시 셈
     return () => {
+      off();
       alive = false;
       clearInterval(timer);
       sub.remove();
