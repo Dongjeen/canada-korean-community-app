@@ -1,4 +1,5 @@
-// 지역 게시판: 지역 이름 띠 + 아이콘 카테고리(4칸×2줄) + 글 목록. 지역 색 하나만 씀.
+// 지역 게시판: 지역 이름 + 아이콘 카테고리(4칸×2줄) + 글 목록.
+// 색: 카테고리 아이콘·태그는 게시판마다 고유 색, 지역 색은 지역 이름과 왼쪽 띠에만 (한 색으로 도배하지 않음)
 // 카테고리는 주소 ?board=rent 로 바꿈 (화면을 새로 쌓지 않고 setParams)
 import { useCallback, useState } from "react";
 import { Link, Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -9,6 +10,9 @@ import { BoardIcon } from "@/components/BoardIcon";
 import { Empty, PostRow } from "@/components/ui";
 import { HeaderUser } from "@/components/HeaderUser";
 import { C } from "@/lib/theme";
+
+// "전체"는 게시판 색이 없으니 글자색과 옅은 회색으로
+const ALL = { id: "all", name: "전체", color: C.slate, tint: "#eceef1" };
 
 export default function RegionBoard() {
   const params = useLocalSearchParams<{ prov: string; board?: string }>();
@@ -37,12 +41,12 @@ export default function RegionBoard() {
   );
 
   if (!prov) return <Empty>없는 지역이에요.</Empty>;
-  const theme = { color: prov.acc, tint: prov.bg };
   const current = BOARDS.find((b) => b.id === board);
 
   const header = (
     <View>
-      <View style={[s.band, { backgroundColor: prov.bg }]}>
+      <View style={s.top}>
+      <View style={[s.band, { borderLeftColor: prov.acc }]}>
         <View style={{ flex: 1 }}>
           <Text style={[s.provName, { color: prov.acc }]}>{prov.name}</Text>
           <Text style={s.cities} numberOfLines={1}>
@@ -57,7 +61,7 @@ export default function RegionBoard() {
       </View>
 
       <View style={s.cats}>
-        {[{ id: "all", name: "전체" }, ...BOARDS].map((b) => {
+        {[ALL, ...BOARDS].map((b) => {
           const active = b.id === board;
           return (
             <Pressable
@@ -67,20 +71,27 @@ export default function RegionBoard() {
               onPress={() => router.setParams({ board: b.id === "all" ? undefined : b.id })}
               style={({ pressed }) => [
                 s.cat,
-                active ? { backgroundColor: prov.acc, borderColor: prov.acc } : pressed && { backgroundColor: C.snow },
+                active ? { backgroundColor: b.tint, borderColor: b.color } : pressed && { backgroundColor: C.snow },
               ]}
             >
-              <BoardIcon id={b.id} color={active ? "#fff" : prov.acc} size={20} />
-              <Text style={[s.catText, active && { color: "#fff", fontWeight: "600" }]} numberOfLines={1}>
+              <BoardIcon id={b.id} color={b.color} size={20} />
+              <Text style={[s.catText, active && { color: b.color, fontWeight: "600" }]} numberOfLines={1}>
                 {b.name}
-                <Text style={{ fontSize: 11.5, color: active ? "rgba(255,255,255,0.75)" : C.mist }}> {counts[b.id] ?? 0}</Text>
+                <Text style={{ fontSize: 11.5, fontWeight: "400", color: C.mist }}> {counts[b.id] ?? 0}</Text>
               </Text>
             </Pressable>
           );
         })}
       </View>
-      {current && <Text style={s.desc}>{current.desc}</Text>}
-      <View style={{ height: 1, backgroundColor: C.slate, marginTop: current ? 0 : 12 }} />
+      </View>
+      <View style={s.listHead}>
+        <Text style={s.listTitle}>{current ? current.name : "전체 글"}</Text>
+        {current && (
+          <Text style={s.desc} numberOfLines={1}>
+            {current.desc}
+          </Text>
+        )}
+      </View>
     </View>
   );
 
@@ -88,10 +99,11 @@ export default function RegionBoard() {
     <>
       <Stack.Screen options={{ title: prov.short, headerRight: () => <HeaderUser /> }} />
       <FlatList
+        contentInsetAdjustmentBehavior="automatic" 
         data={posts ?? []}
         keyExtractor={(p) => String(p.id)}
         ListHeaderComponent={header}
-        renderItem={({ item }) => <PostRow post={item} showBoard={board === "all"} tagColor={theme} />}
+        renderItem={({ item }) => <PostRow post={item} showBoard={board === "all"} />}
         ListEmptyComponent={posts ? <Empty>이 게시판에는 아직 글이 없어요.</Empty> : undefined}
         refreshControl={
           <RefreshControl
@@ -109,13 +121,16 @@ export default function RegionBoard() {
 }
 
 const s = StyleSheet.create({
-  band: { flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: 16, marginTop: 8, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 12 },
+  top: { backgroundColor: C.paper, paddingBottom: 12 },
+  band: { flexDirection: "row", alignItems: "center", gap: 12, borderLeftWidth: 4, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost },
   provName: { fontSize: 21, fontWeight: "600" },
-  cities: { marginTop: 1, fontSize: 13, color: "rgba(36,38,43,0.6)" },
+  cities: { marginTop: 1, fontSize: 13, color: C.fog },
   write: { backgroundColor: C.maple, borderRadius: 6, paddingHorizontal: 16, paddingVertical: 9 },
   writeText: { color: "#fff", fontSize: 15, fontWeight: "500" },
-  cats: { flexDirection: "row", flexWrap: "wrap", gap: 6, paddingHorizontal: 16, marginTop: 10 },
+  cats: { flexDirection: "row", flexWrap: "wrap", gap: 6, paddingHorizontal: 12, marginTop: 12 },
   cat: { width: "23.5%", alignItems: "center", gap: 3, borderWidth: 1, borderColor: C.frost, borderRadius: 8, paddingVertical: 8 },
   catText: { fontSize: 13, color: C.slate },
-  desc: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6, fontSize: 13.5, color: C.fog },
+  listHead: { flexDirection: "row", alignItems: "baseline", gap: 10, marginTop: 8, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: C.paper, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost },
+  listTitle: { fontSize: 16, fontWeight: "600", color: C.slate },
+  desc: { flexShrink: 1, fontSize: 13, color: C.fog },
 });

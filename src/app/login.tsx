@@ -55,7 +55,7 @@ export default function Login() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
         <Text style={s.h1}>{isLogin ? "로그인" : "회원가입"}</Text>
         {!isLogin && (
           <Field label="닉네임">
@@ -91,7 +91,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 const s = StyleSheet.create({
-  wrap: { padding: 20, gap: 16 },
+  wrap: { flexGrow: 1, padding: 20, gap: 16, backgroundColor: C.paper },
   h1: { fontSize: 22, fontWeight: "600", color: C.slate },
   label: { fontSize: 14, fontWeight: "500", color: C.slate },
   input: { height: 48, borderWidth: 1, borderColor: C.frost, borderRadius: 8, paddingHorizontal: 12, fontSize: 16, color: C.slate },

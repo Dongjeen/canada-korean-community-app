@@ -14,7 +14,7 @@ export default function RootLayout() {
           headerTitleStyle: { fontSize: 17, fontWeight: "600" },
           headerShadowVisible: false,
           headerBackButtonDisplayMode: "minimal",
-          contentStyle: { backgroundColor: C.paper },
+          contentStyle: { backgroundColor: C.canvas },
         }}
       >
         <Stack.Screen name="index" options={{ title: "캐나다 한인" }} />

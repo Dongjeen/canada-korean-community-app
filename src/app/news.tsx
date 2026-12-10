@@ -26,12 +26,13 @@ export default function News() {
 
   return (
     <FlatList
+      contentInsetAdjustmentBehavior="automatic" 
       data={items ?? []}
       keyExtractor={(n) => n.link}
       renderItem={({ item }) => <NewsRow item={item} />}
       ListHeaderComponent={
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.areas}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ backgroundColor: C.paper }} contentContainerStyle={s.areas}>
             {AREAS.map((a) => {
               const active = a.code === area;
               return (
@@ -60,8 +61,8 @@ export default function News() {
 }
 
 const s = StyleSheet.create({
-  areas: { gap: 6, paddingHorizontal: 16, paddingTop: 10 },
+  areas: { gap: 6, paddingHorizontal: 16, paddingTop: 10, backgroundColor: C.paper },
   area: { borderWidth: 1, borderColor: C.frost, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 7 },
   areaText: { fontSize: 14, color: C.slate },
-  note: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8, fontSize: 13, color: C.fog, borderBottomWidth: 1, borderBottomColor: C.slate },
+  note: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, fontSize: 13, color: C.fog, backgroundColor: C.paper, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost },
 });

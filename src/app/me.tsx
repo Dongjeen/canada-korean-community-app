@@ -35,7 +35,7 @@ export default function Me() {
   if (!userId) return null;
 
   return (
-    <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
+    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingBottom: 40 }}>
       <View style={s.head}>
         <Text style={s.name}>{nickname}</Text>
       </View>
@@ -77,9 +77,9 @@ export default function Me() {
 }
 
 const s = StyleSheet.create({
-  head: { paddingHorizontal: 16, paddingTop: 12 },
+  head: { paddingHorizontal: 16, paddingVertical: 14, backgroundColor: C.paper },
   name: { fontSize: 22, fontWeight: "600", color: C.slate },
-  none: { paddingHorizontal: 16, paddingVertical: 18, fontSize: 14, color: C.mist },
-  blockRow: { flexDirection: "row", alignItems: "center", marginHorizontal: 16, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost },
+  none: { paddingHorizontal: 16, paddingVertical: 18, fontSize: 14, color: C.mist, backgroundColor: C.paper },
+  blockRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, backgroundColor: C.paper, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost },
   unblock: { borderWidth: 1, borderColor: C.frost, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6 },
 });

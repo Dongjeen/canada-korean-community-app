@@ -48,7 +48,7 @@ export default function Write() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={90}>
-      <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
+      <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
         <Text style={[s.where, { color: prov.acc }]}>{prov.name}</Text>
         <Text style={s.label}>게시판</Text>
         <View style={s.boards}>
@@ -60,9 +60,9 @@ export default function Write() {
                 onPress={() => setBoard(b.id)}
                 role="radio"
                 aria-checked={active}
-                style={[s.chip, active && { backgroundColor: prov.acc, borderColor: prov.acc }]}
+                style={[s.chip, active && { backgroundColor: b.tint, borderColor: b.color }]}
               >
-                <Text style={[s.chipText, active && { color: "#fff", fontWeight: "600" }]}>{b.name}</Text>
+                <Text style={[s.chipText, active && { color: b.color, fontWeight: "600" }]}>{b.name}</Text>
               </Pressable>
             );
           })}
@@ -85,7 +85,7 @@ export default function Write() {
 }
 
 const s = StyleSheet.create({
-  wrap: { padding: 16, gap: 8, paddingBottom: 40 },
+  wrap: { flexGrow: 1, padding: 16, gap: 8, paddingBottom: 40, backgroundColor: C.paper },
   where: { fontSize: 15, fontWeight: "600", marginBottom: 4 },
   label: { marginTop: 8, fontSize: 14, fontWeight: "500", color: C.slate },
   boards: { flexDirection: "row", flexWrap: "wrap", gap: 6 },

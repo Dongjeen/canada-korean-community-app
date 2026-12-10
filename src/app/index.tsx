@@ -45,6 +45,7 @@ export default function Home() {
         }}
       />
       <ScrollView
+        contentInsetAdjustmentBehavior="automatic" 
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -56,6 +57,7 @@ export default function Home() {
           />
         }
       >
+        <View style={s.box}>
         <Text style={s.h}>지역 게시판</Text>
         <View style={s.grid}>
           {PROVINCES.map((p) => (
@@ -70,6 +72,7 @@ export default function Home() {
               </Pressable>
             </Link>
           ))}
+        </View>
         </View>
 
         <SectionTitle>캐나다 전체 최신 글</SectionTitle>
@@ -90,6 +93,7 @@ export default function Home() {
 }
 
 const s = StyleSheet.create({
+  box: { backgroundColor: C.paper, paddingBottom: 16 },
   h: { fontSize: 16, fontWeight: "600", color: C.slate, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16 },
   tile: { width: "31.6%", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10 },
