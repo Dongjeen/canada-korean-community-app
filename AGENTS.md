@@ -37,6 +37,16 @@ DB 구조, 권한(RLS), 마이그레이션은 웹 저장소에 있고, 이 저�
   내 정보(프로필·활동 숫자·내 글/내 댓글/좋아요한 글/설정 탭). 웹에 기능을 더하면 앱에도 더합니다.
 - 렌더 중에 `Date.now()`를 직접 부르지 않습니다 (lint의 purity 규칙). `useState(() => Date.now())`처럼 처음 한 번만.
 
+## 쪽지 (웹과 같은 DB)
+
+- 글 상세의 "쪽지 보내기" → `rpc("start_conversation")` → `/messages/[id]`. 쪽지함은 `/messages`.
+- 쓰기는 모두 DB 함수로만 합니다: `start_conversation`, `send_message`, `mark_conversation_read`, `leave_conversation`,
+  `unread_conversation_count`. 테이블에 직접 insert/update하면 권한 에러가 납니다 (차단·횟수 제한·길이를 DB가 검사).
+- 에러는 코드로: `MS001` 차단, `MS002` 너무 자주, `MS003` 내 글, `MS004` 없음, `MS005` 상대가 나감 → `src/lib/messages.ts`의 문장.
+- 대화방은 화면이 보이는 동안 5초마다 새로 읽습니다. 쪽지 신고는 `reports`에 `target_type: "message"`.
+- 홈의 상자마다 "더보기"(`MoreLink`): 최신 글 `/all`, 인기 글 `/all?sort=views&period=week`, 게시판 상자 `/all?board=`, 뉴스 `/news`.
+  `/all`은 캐나다 전체 목록(`findArea`, `CANADA`). 글쓰기에서 지역을 고르게 함.
+
 ## 보안
 
 - `.env.local`은 커밋하지 않습니다. `EXPO_PUBLIC_`이 붙은 값은 앱 안에 그대로 들어가 공개됩니다.
@@ -58,10 +68,10 @@ DB 구조, 권한(RLS), 마이그레이션은 웹 저장소에 있고, 이 저�
   `contentInsetAdjustmentBehavior="automatic"`을 넣습니다. 없으면 내용이 헤더 밑으로 들어가 겹칩니다.
 - 헤더는 `src/components/AppHeader.tsx`로 **직접 그립니다** (`_layout.tsx`의 `header` 옵션). 아이폰 26 기본 헤더는
   `enableLegacyHeaderAppearance()`를 써도 뒤로·오른쪽 버튼을 유리 캡슐로 그려서 웹과 어울리지 않았습니다.
-  모양은 웹 헤더와 같게: 위 빨간 띠 3px, 흰 바탕, 아래 얇은 선, 왼쪽 `<` 뒤로(이전 화면이 없으면 홈), 제목, 오른쪽 `headerRight`.
+  모양은 웹 헤더와 같게: 흰 바탕, 아래 얇은 선 (위쪽 빨간 띠는 없앰), 왼쪽 `<` 뒤로(이전 화면이 없으면 홈), 제목, 오른쪽 `headerRight`.
   화면에서는 지금처럼 `title`, `headerTitle`, `headerRight`만 정하면 됩니다. `headerTransparent`는 `false` 유지.
-  오른쪽 버튼은 모든 플랫폼에서 `HeaderUser`(검색 돋보기 + 로그인/닉네임).
+  오른쪽 버튼은 모든 플랫폼에서 `HeaderUser`(검색 돋보기 + 쪽지(로그인 시, 안 읽은 수) + 로그인/닉네임).
 - 게시판 목록 위 "이 게시판에서 검색" → `/search?q=&prov=&board=` (웹과 같음).
-- 빨강(`maple`)은 단풍잎, 글쓰기·글 올리기 버튼, 댓글 수에만.
+- 빨강(`maple`)은 단풍잎, 글쓰기·글 올리기·쪽지 보내기(대화방) 버튼, 댓글 수, 안 읽은 쪽지 표시에만.
 - 글자 굵기는 400/500/600만. 메타 정보는 가운뎃점 대신 간격(`gap`)으로 나눕니다.
 - 문구는 있는 그대로 ("로그인", "글 올리기"). 광고 문구, 이모지, 화살표(→)를 붙이지 않습니다.

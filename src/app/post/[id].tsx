@@ -6,6 +6,7 @@ import { provinceByCode } from "@/lib/constants";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 import { confirm, notify } from "@/lib/confirm";
+import { messageErrorText } from "@/lib/messages";
 import { timeAgo } from "@/lib/time";
 import { BoardTag, Button, Empty } from "@/components/ui";
 import { C } from "@/lib/theme";
@@ -83,6 +84,14 @@ export default function PostScreen() {
     setLikeCount((n) => n + (liked ? -1 : 1));
     if (liked) await supabase.from("likes").delete().eq("post_id", postId).eq("user_id", userId);
     else await supabase.from("likes").insert({ post_id: postId }); // user_id는 DB가 auth.uid()로 채움
+  }
+
+  // 쪽지 보내기: 이 글로 만든 대화방을 열거나(있으면 그 방) 새로 만듦 (웹과 같은 DB 함수)
+  async function openMessage() {
+    if (!userId) return needLogin();
+    const { data, error } = await supabase.rpc("start_conversation", { p_post_id: postId });
+    if (error || typeof data !== "number") return notify(messageErrorText(error?.code, error?.message));
+    router.push(`/messages/${data}`);
   }
 
   async function sendComment() {
@@ -168,6 +177,11 @@ export default function PostScreen() {
               {liked ? "♥" : "♡"} 좋아요 {likeCount}
             </Text>
           </Pressable>
+          {!mine && (
+            <Pressable onPress={openMessage} accessibilityRole="button" style={s.like}>
+              <Text style={{ fontSize: 14, color: C.slate }}>쪽지 보내기</Text>
+            </Pressable>
+          )}
           <View style={{ flex: 1 }} />
           {mine ? (
             <Pressable onPress={deletePost} hitSlop={8} accessibilityRole="button">
@@ -251,7 +265,7 @@ const s = StyleSheet.create({
   priceLabel: { fontSize: 13, color: C.fog },
   price: { fontSize: 18, fontWeight: "600", color: C.slate },
   body: { paddingHorizontal: 16, paddingTop: 16, fontSize: 17, lineHeight: 28, color: C.slate },
-  actions: { flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 16, marginTop: 24 },
+  actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12, paddingHorizontal: 16, marginTop: 24 },
   like: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 },
   small: { fontSize: 14, color: C.fog },
   commentHead: { marginTop: 28, marginHorizontal: 16, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: C.slate },

@@ -128,12 +128,58 @@ export function NewsRow({ item }: { item: NewsItem }) {
   );
 }
 
-export function SectionTitle({ children, right }: { children: string; right?: React.ReactNode }) {
+// 상자 제목 줄. icon을 주면 게시판 상자처럼 제목 앞에 작은 아이콘 칸 (웹 PanelHead와 같은 모양)
+export function SectionTitle({ children, right, icon }: { children: string; right?: React.ReactNode; icon?: keyof typeof SECTION_ICONS }) {
   return (
-    <View style={s.sectionHead}>
-      <Text style={s.sectionTitle}>{children}</Text>
+    <View style={[s.sectionHead, icon && s.sectionHeadIcon]}>
+      {icon && <View style={s.sectionIcon}>{SECTION_ICONS[icon]}</View>}
+      <Text style={[s.sectionTitle, icon && { flex: 1, fontSize: 15 }]}>{children}</Text>
       {right}
     </View>
+  );
+}
+
+const ICON = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none" } as const;
+const STROKE = { stroke: C.slate, strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const SECTION_ICONS = {
+  latest: (
+    <Svg {...ICON}>
+      <Circle cx={12} cy={12} r={8} {...STROKE} />
+      <Path d="M12 8v4l2.5 2" {...STROKE} />
+    </Svg>
+  ),
+  popular: (
+    <Svg {...ICON}>
+      <Path d="M4 17l5-5 3.5 3.5L20 8" {...STROKE} />
+      <Path d="M15 8h5v5" {...STROKE} />
+    </Svg>
+  ),
+  news: (
+    <Svg {...ICON}>
+      <Path d="M5 5h11v14H7a2 2 0 0 1-2-2V5Z" {...STROKE} />
+      <Path d="M16 9h3v8a2 2 0 0 1-2 2" {...STROKE} />
+      <Path d="M8 9h5M8 12.5h5M8 16h3" {...STROKE} />
+    </Svg>
+  ),
+  region: (
+    <Svg {...ICON}>
+      <Path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" {...STROKE} />
+      <Circle cx={12} cy={10} r={2.3} {...STROKE} />
+    </Svg>
+  ),
+};
+
+// 상자 오른쪽 "더보기 >" (웹 MoreLink와 같음)
+export function MoreLink({ href, label }: { href: Href; label?: string }) {
+  return (
+    <Link href={href} asChild>
+      <Pressable accessibilityRole="link" accessibilityLabel={label ?? "더보기"} hitSlop={8} style={s.more}>
+        <Text style={s.moreText}>더보기</Text>
+        <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+          <Path d="M9 5l7 7-7 7" stroke={C.fog} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      </Pressable>
+    </Link>
   );
 }
 
@@ -194,6 +240,10 @@ const s = StyleSheet.create({
   newsTitle: { fontSize: 14.5, lineHeight: 20, color: C.slate },
   sectionHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 8, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, backgroundColor: C.paper, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost },
   sectionTitle: { fontSize: 16, fontWeight: "600", color: C.slate },
+  sectionHeadIcon: { alignItems: "center", gap: 8, paddingTop: 10, paddingBottom: 10 },
+  sectionIcon: { width: 28, height: 28, borderRadius: 6, backgroundColor: C.snow, alignItems: "center", justifyContent: "center" },
+  more: { flexDirection: "row", alignItems: "center", gap: 2 },
+  moreText: { fontSize: 13, color: C.fog },
   button: { height: 48, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
   buttonText: { fontSize: 16, fontWeight: "500" },
   textLink: { fontSize: 13.5, color: C.fog },

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { BOARDS, findProvince, isBoardId, type BoardId } from "@/lib/constants";
+import { BOARDS, PROVINCES, findArea, isBoardId, type BoardId } from "@/lib/constants";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 import { Button, Empty } from "@/components/ui";
@@ -10,7 +10,9 @@ import { C } from "@/lib/theme";
 
 export default function Write() {
   const params = useLocalSearchParams<{ prov: string; board?: string }>();
-  const prov = findProvince(params.prov ?? "");
+  const area = findArea(params.prov ?? ""); // all(캐나다 전체)이면 아래에서 지역을 고름
+  const [pickedSlug, setPickedSlug] = useState<string | null>(null);
+  const prov = area?.slug === "all" ? PROVINCES.find((p) => p.slug === pickedSlug) : area;
   const { userId, ready } = useAuth();
   const [board, setBoard] = useState<BoardId>(params.board && isBoardId(params.board) ? params.board : "free");
   const [title, setTitle] = useState("");
@@ -20,17 +22,18 @@ export default function Write() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (ready && !userId && prov) {
-      const next = `/${prov.slug}/write${params.board && isBoardId(params.board) ? `?board=${params.board}` : ""}`;
+    if (ready && !userId && area) {
+      const next = `/${area.slug}/write${params.board && isBoardId(params.board) ? `?board=${params.board}` : ""}`;
       router.replace({ pathname: "/login", params: { next } });
     }
-  }, [ready, userId, prov, params.board]);
+  }, [ready, userId, area, params.board]);
 
-  if (!prov) return <Empty>없는 지역이에요.</Empty>;
+  if (!area) return <Empty>없는 지역이에요.</Empty>;
   if (!userId) return null;
 
   async function submit() {
     setError("");
+    if (!prov) return setError("지역을 골라 주세요.");
     if (!title.trim() || !body.trim()) return setError("제목과 내용을 입력하세요.");
     setBusy(true);
     const { data, error } = await supabase
@@ -49,7 +52,29 @@ export default function Write() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={90}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
-        <Text style={[s.where, { color: prov.acc }]}>{prov.name}</Text>
+        {area.slug === "all" ? (
+          <>
+            <Text style={s.label}>지역</Text>
+            <View style={s.boards}>
+              {PROVINCES.map((p) => {
+                const active = p.slug === pickedSlug;
+                return (
+                  <Pressable
+                    key={p.slug}
+                    onPress={() => setPickedSlug(p.slug)}
+                    aria-checked={active}
+                    accessibilityRole="button"
+                    style={[s.chip, active && { backgroundColor: p.bg, borderColor: p.acc }]}
+                  >
+                    <Text style={[s.chipText, active && { color: p.acc, fontWeight: "600" }]}>{p.short}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </>
+        ) : (
+          <Text style={[s.where, { color: area.acc }]}>{area.name}</Text>
+        )}
         <Text style={s.label}>게시판</Text>
         <View style={s.boards}>
           {BOARDS.map((b) => {

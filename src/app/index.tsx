@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { BoardIcon } from "@/components/BoardIcon";
 import { getNews, type NewsItem } from "@/lib/news";
 import { POST_LIST_SELECT, supabase, type PostListItem } from "@/lib/supabase";
-import { Empty, NewsRow, PostRow, PRICE_BOARDS, ProvCode, SectionTitle, TextLink } from "@/components/ui";
+import { Empty, MoreLink, NewsRow, PostRow, PRICE_BOARDS, ProvCode, SectionTitle } from "@/components/ui";
 import { HeaderUser } from "@/components/HeaderUser";
 import { Logo } from "@/components/Logo";
 import { C } from "@/lib/theme";
@@ -66,14 +66,18 @@ export default function Home() {
         }
       >
         <View style={s.box}>
-        <View style={s.hRow}>
-          <Text style={s.h}>지역 게시판</Text>
-          {mine && (
-            <Link href={`/${mine.slug}`} style={StyleSheet.flatten([s.mine, { backgroundColor: mine.bg, color: mine.acc }])}>
-              {`내 지역 ${mine.short} 바로가기`}
-            </Link>
-          )}
-        </View>
+        <SectionTitle
+          icon="region"
+          right={
+            mine ? (
+              <Link href={`/${mine.slug}`} style={StyleSheet.flatten([s.mine, { backgroundColor: mine.bg, color: mine.acc }])}>
+                {`내 지역 ${mine.short}`}
+              </Link>
+            ) : undefined
+          }
+        >
+          지역 게시판
+        </SectionTitle>
         <View style={s.grid}>
           {PROVINCES.map((p) => (
             <Link key={p.code} href={`/${p.slug}`} asChild>
@@ -90,14 +94,20 @@ export default function Home() {
         </View>
         </View>
 
-        <SectionTitle>캐나다 전체 최신 글</SectionTitle>
+        <SectionTitle icon="latest" right={<MoreLink href="/all" label="캐나다 전체 글 더보기" />}>
+          캐나다 전체 최신 글
+        </SectionTitle>
         {posts === null ? null : posts.length === 0 ? (
           <Empty>아직 올라온 글이 없어요.</Empty>
         ) : (
           posts.map((p) => <PostRow key={p.id} post={p} showBoard showProv />)
         )}
 
-        {popular.length > 0 && <SectionTitle>인기 글</SectionTitle>}
+        {popular.length > 0 && (
+          <SectionTitle icon="popular" right={<MoreLink href={{ pathname: "/[prov]", params: { prov: "all", sort: "views", period: "week" } }} label="인기 글 더보기" />}>
+            인기 글
+          </SectionTitle>
+        )}
         {popular.map((p, i) => {
           return (
             <Link key={p.id} href={`/post/${p.id}`} asChild>
@@ -120,7 +130,8 @@ export default function Home() {
                 <View style={[s.boardIcon, { backgroundColor: b.tint }]}>
                   <BoardIcon id={b.id} color={b.color} size={17} />
                 </View>
-                <Text style={s.boardName}>{b.name}</Text>
+                <Text style={[s.boardName, { flex: 1 }]}>{b.name}</Text>
+                <MoreLink href={{ pathname: "/[prov]", params: { prov: "all", board: b.id } }} label={`${b.name} 더보기`} />
               </View>
               {list.length === 0 ? (
                 <Text style={s.boardEmpty}>아직 글이 없어요.</Text>
@@ -143,7 +154,9 @@ export default function Home() {
           );
         })}
 
-        <SectionTitle right={<TextLink href="/news">더보기</TextLink>}>한인 뉴스</SectionTitle>
+        <SectionTitle icon="news" right={<MoreLink href="/news" label="한인 뉴스 더보기" />}>
+          한인 뉴스
+        </SectionTitle>
         {news.map((n) => (
           <NewsRow key={n.link} item={n} />
         ))}
@@ -154,7 +167,7 @@ export default function Home() {
 }
 
 const s = StyleSheet.create({
-  box: { backgroundColor: C.paper, paddingBottom: 16 },
+  box: { paddingBottom: 16, backgroundColor: C.paper },
   hRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingRight: 16 },
   mine: { borderRadius: 6, paddingHorizontal: 10, paddingVertical: 5, fontSize: 13, fontWeight: "500", overflow: "hidden" },
   popRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingVertical: 9, backgroundColor: C.paper },
@@ -169,7 +182,7 @@ const s = StyleSheet.create({
   boardRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 7, backgroundColor: C.paper },
   boardPrice: { flexShrink: 0, marginLeft: "auto", paddingLeft: 8, fontSize: 13, fontWeight: "500", color: C.slate },
   h: { fontSize: 16, fontWeight: "600", color: C.slate, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, paddingTop: 14 },
   tile: { width: "31.6%", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10 },
   tileName: { fontSize: 15, fontWeight: "600" },
   tileCity: { marginTop: 1, fontSize: 12.5, color: "rgba(36,38,43,0.6)" },
