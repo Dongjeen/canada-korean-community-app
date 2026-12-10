@@ -1,0 +1,48 @@
+# AGENTS.md — AI 코딩 도구가 이 저장소에서 지킬 규칙
+
+이 앱은 웹 저장소 `canada-korean-community`와 **같은 Supabase DB**를 씁니다.
+DB 구조, 권한(RLS), 마이그레이션은 웹 저장소에 있고, 이 저장소에서는 DB를 바꾸지 않습니다.
+
+## 작업 방식
+
+- `main`에 직접 커밋하지 말고 `feat/...`, `fix/...` 브랜치 → Pull Request.
+- 커밋 메시지는 `feat:`, `fix:`, `design:`, `docs:`, `chore:` 로 시작합니다.
+- PR 전에 `npx tsc --noEmit`, `npx eslint src`가 에러 없이 끝나야 합니다.
+- 패키지는 `npx expo install <이름>`으로 넣습니다 (SDK에 맞는 버전을 골라 줌).
+
+## Expo는 자주 바뀝니다 — 기억에 의존하지 말 것
+
+- 지금 버전: **Expo SDK 58**, Expo Router, React Native 0.88, React 19.
+- Expo API를 쓰기 전에 `https://docs.expo.dev/versions/v58.0.0/` 또는 `https://docs.expo.dev/llms.txt`를 확인합니다.
+- 화면은 `src/app/`에만 둡니다 (파일 하나 = 화면). 화면이 아닌 코드는 `src/components`, `src/lib`.
+- `ios/`, `android/` 폴더는 직접 만들거나 고치지 않습니다. 설정은 `app.json`에서.
+
+## 앱 규칙
+
+- Supabase는 `src/lib/supabase.ts`의 `supabase`만 씁니다. 로그인 상태는 `useAuth()`.
+- 닉네임은 `session.user.user_metadata.nickname`. 헤더 표시용으로 `profiles`를 다시 조회하지 않습니다.
+- 임베드할 때 외래키를 지정합니다: `profiles!posts_author_id_fkey`, `profiles!comments_author_id_fkey` (안 하면 PGRST201).
+- 에러 구분은 코드로 합니다 (`23505` = 중복).
+- 지역 코드는 DB에 대문자(`AB`), 주소에는 소문자(`/ab`). `src/lib/constants.ts`는 웹의 `web/lib/constants.ts`와 똑같이 유지합니다.
+- 다른 화면에서 돌아올 때 새로 읽어야 하는 목록은 `useFocusEffect`로 읽습니다.
+- 로그인 화면:
+  - 지금 화면 위에 올릴 때(헤더, 좋아요, 댓글) → `router.push({ pathname: "/login", params: { next, back: "1" } })` (로그인 후 닫힘)
+  - 화면 자체를 로그인으로 바꿀 때(글쓰기, 내 정보) → `router.replace({ pathname: "/login", params: { next } })` (로그인 후 next로 바꿔치기)
+- 글 올린 뒤는 `router.replace`로 상세 화면 (뒤로 가면 게시판). 삭제 뒤는 이전 화면이 없으면 지역 게시판으로.
+- `Link asChild` 안의 `Pressable`에는 `style`을 **객체 하나**로 줍니다. 함수(`({pressed}) => ...`)나 배열을 주면 웹에서 스타일이 사라지거나 에러가 납니다.
+  여러 개를 합칠 때는 `StyleSheet.flatten([...])`.
+- 선택 상태는 `aria-selected`, `aria-checked`, 버튼은 `accessibilityRole="button"`.
+- 뉴스는 Google 뉴스 한국어 RSS에서 제목·언론사·시간·링크만. 기사 본문을 가져오지 않습니다.
+
+## 보안
+
+- `.env.local`은 커밋하지 않습니다. `EXPO_PUBLIC_`이 붙은 값은 앱 안에 그대로 들어가 공개됩니다.
+- `service_role` 키, `sb_secret_` 키는 앱에 절대 넣지 않습니다. 권한은 DB(RLS)가 지킵니다.
+
+## 디자인 (웹과 같은 규칙)
+
+- 색은 `src/lib/theme.ts`(웹 globals.css와 같은 값)와 `constants.ts`의 지역·게시판 색만 씁니다.
+- 홈은 지역마다 다른 색, 지역 안은 그 지역 색 하나(태그, 카테고리, 선택된 버튼).
+- 빨강(`maple`)은 단풍잎, 글쓰기·글 올리기 버튼, 댓글 수에만.
+- 글자 굵기는 400/500/600만. 메타 정보는 가운뎃점 대신 간격(`gap`)으로 나눕니다.
+- 문구는 있는 그대로 ("로그인", "글 올리기"). 광고 문구, 이모지, 화살표(→)를 붙이지 않습니다.
