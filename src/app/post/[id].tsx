@@ -157,7 +157,22 @@ export default function PostScreen() {
           </View>
           <Text style={s.title}>{post.title}</Text>
           <View style={s.meta}>
-            <Text style={[s.metaText, { color: C.slate, fontWeight: "500" }]}>{nickname}</Text>
+            {/* 닉네임을 누르면 쪽지 보내기 (웹의 닉네임 메뉴와 같은 역할). 내 글이면 그냥 글자 */}
+            {mine ? (
+              <Text style={[s.metaText, { color: C.slate, fontWeight: "500" }]}>{nickname}</Text>
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${nickname}님에게 쪽지 보내기`}
+                hitSlop={8}
+                onPress={async () => {
+                  if (!userId) return needLogin();
+                  if (await confirm(`${nickname}님에게 쪽지를 보낼까요?`, "쪽지 보내기")) openMessage();
+                }}
+              >
+                <Text style={[s.metaText, { color: C.slate, fontWeight: "500", textDecorationLine: "underline" }]}>{nickname}</Text>
+              </Pressable>
+            )}
             <Text style={s.metaText}>{timeAgo(post.created_at)}</Text>
             <Text style={s.metaText}>조회 {(views ?? post.views).toLocaleString()}</Text>
           </View>
