@@ -4,8 +4,8 @@ export const C = {
   paper: "#ffffff",
   snow: "#f6f7f8",
   slate: "#24262b",
-  fog: "#6f737b",
-  mist: "#9a9ea6",
+  fog: "#4f545c", // 보조 글자 (흰 바탕 대비 7.6:1)
+  mist: "#6b7079", // 가장 옅은 글자 (대비 5:1, 접근성 기준 4.5:1 이상)
   frost: "#ebecef",
   maple: "#d52b1e",
   mapleDark: "#b52217",

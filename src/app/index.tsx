@@ -1,14 +1,14 @@
 // 홈 (포털형, 웹과 같은 구성): 지역 바로가기(+ 내 지역) → 최신 글 → 인기 글 → 게시판별 최신 글 → 한인 뉴스
 import { useCallback, useState } from "react";
 import { Link, Stack, useFocusEffect } from "expo-router";
-import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { BOARDS, PROVINCES, provinceByCode } from "@/lib/constants";
 import { useAuth } from "@/lib/auth";
 import { BoardIcon } from "@/components/BoardIcon";
 import { getNews, type NewsItem } from "@/lib/news";
 import { POST_LIST_SELECT, supabase, type PostListItem } from "@/lib/supabase";
-import { Empty, NewsRow, PostRow, ProvCode, SectionTitle, TextLink } from "@/components/ui";
-import { IosHeaderButtons, headerRightFor } from "@/components/HeaderUser";
+import { Empty, NewsRow, PostRow, PRICE_BOARDS, ProvCode, SectionTitle, TextLink } from "@/components/ui";
+import { HeaderUser } from "@/components/HeaderUser";
 import { Logo } from "@/components/Logo";
 import { C } from "@/lib/theme";
 
@@ -49,10 +49,9 @@ export default function Home() {
       <Stack.Screen
         options={{
           headerTitle: () => <Logo />,
-          headerRight: headerRightFor,
+          headerRight: () => <HeaderUser />,
         }}
       />
-      {Platform.OS === "ios" && <IosHeaderButtons />}
       <ScrollView
         contentInsetAdjustmentBehavior="automatic" 
         refreshControl={
@@ -134,6 +133,7 @@ export default function Home() {
                         <Text style={s.popTitle} numberOfLines={1}>
                           {p.title}
                         </Text>
+                        {PRICE_BOARDS.includes(b.id) && p.price ? <Text style={s.boardPrice}>{p.price}</Text> : null}
                       </Pressable>
                     </Link>
                   );
