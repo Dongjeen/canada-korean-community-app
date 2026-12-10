@@ -20,34 +20,50 @@ export function BoardTag({ board, color, tint }: { board: string; color?: string
   );
 }
 
-// 글 목록 한 줄: 태그 + 제목 + 댓글 수 + 가격 / 글쓴이 · 시간 · 조회
+// 가격이 의미 있는 게시판 (웹 PRICE_BOARDS와 같음)
+export const PRICE_BOARDS = ["market", "rent", "homestay"];
+
+// 지역 약자 (AB·BC·ON… 같은 길이). 한글·영어가 섞이지 않게 목록에서는 이것만 씀
+export function ProvCode({ code }: { code: string }) {
+  const prov = provinceByCode(code);
+  if (!prov) return null;
+  return (
+    <Text accessibilityLabel={prov.name} style={[s.prov, { color: prov.acc }]}>
+      {prov.abbr}
+    </Text>
+  );
+}
+
+// 글 목록 한 줄: [지역 약자] 태그 + 제목 + 댓글 수 / [가격] 글쓴이 · 시간 · 좋아요 · 조회
+// 가격은 가격 게시판 목록(showPrice)에서만 둘째 줄 맨 앞에
 export function PostRow({
   post,
   showBoard,
   showProv,
+  showPrice,
   tagColor,
 }: {
   post: PostListItem;
   showBoard: boolean;
   showProv?: boolean;
+  showPrice?: boolean;
   tagColor?: { color: string; tint: string };
 }) {
-  const prov = showProv ? provinceByCode(post.prov) : undefined;
   const comments = post.comments[0]?.count ?? 0;
   return (
     <Link href={`/post/${post.id}`} asChild>
       <Pressable style={s.row} android_ripple={{ color: C.frost }}>
         <View style={s.titleLine}>
-          {prov && <Text style={[s.prov, { color: prov.acc }]} numberOfLines={1}>{prov.short}</Text>}
+          {showProv && <ProvCode code={post.prov} />}
           {showBoard && <BoardTag board={post.board} color={tagColor?.color} tint={tagColor?.tint} />}
           <Text style={s.title} numberOfLines={1}>
             {post.title}
           </Text>
           {comments > 0 && <Text style={s.comments}>{comments}</Text>}
           <NewBadge iso={post.created_at} />
-          {post.price ? <Text style={s.price} numberOfLines={1}>{post.price}</Text> : null}
         </View>
         <View style={s.meta}>
+          {showPrice && post.price ? <Text style={s.price}>{post.price}</Text> : null}
           <Text style={s.metaText}>{post.author?.nickname ?? "알 수 없음"}</Text>
           <Text style={s.metaText}>{timeAgo(post.created_at)}</Text>
           {(post.likes?.[0]?.count ?? 0) > 0 && <Text style={s.metaText}>좋아요 {post.likes![0].count}</Text>}
@@ -138,10 +154,10 @@ const s = StyleSheet.create({
   tagText: { fontSize: 12.5, fontWeight: "500", lineHeight: 19 },
   row: { paddingHorizontal: 16, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost, backgroundColor: C.paper },
   titleLine: { flexDirection: "row", alignItems: "center", gap: 6 },
-  prov: { flexShrink: 0, fontSize: 13, fontWeight: "500" },
+  prov: { flexShrink: 0, width: 26, fontSize: 12.5, fontWeight: "600" },
   title: { flexShrink: 1, fontSize: 15, color: C.slate },
   comments: { flexShrink: 0, fontSize: 13, fontWeight: "600", color: C.maple },
-  price: { flexShrink: 0, marginLeft: "auto", paddingLeft: 10, fontSize: 14, fontWeight: "600", color: C.slate },
+  price: { fontSize: 13.5, fontWeight: "600", color: C.slate },
   meta: { flexDirection: "row", gap: 10, marginTop: 3 },
   metaText: { fontSize: 13, color: C.mist },
   newsTitle: { fontSize: 14.5, lineHeight: 20, color: C.slate },

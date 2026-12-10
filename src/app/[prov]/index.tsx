@@ -7,7 +7,7 @@ import { ActivityIndicator, FlatList, Platform, Pressable, RefreshControl, Style
 import { BOARDS, findProvince, isBoardId } from "@/lib/constants";
 import { POST_LIST_SELECT, supabase, type PostListItem } from "@/lib/supabase";
 import { BoardIcon } from "@/components/BoardIcon";
-import { Empty, PostRow } from "@/components/ui";
+import { Empty, PostRow, PRICE_BOARDS } from "@/components/ui";
 import { IosHeaderButtons, headerRightFor } from "@/components/HeaderUser";
 import { C } from "@/lib/theme";
 
@@ -169,7 +169,7 @@ export default function RegionBoard() {
         data={posts ?? []}
         keyExtractor={(p) => String(p.id)}
         ListHeaderComponent={header}
-        renderItem={({ item }) => <PostRow post={item} showBoard={board === "all"} />}
+        renderItem={({ item }) => <PostRow post={item} showBoard={board === "all"} showPrice={PRICE_BOARDS.includes(board)} />}
         ListEmptyComponent={posts ? <Empty>조건에 맞는 글이 없어요.</Empty> : undefined}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}

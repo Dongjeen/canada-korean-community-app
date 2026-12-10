@@ -46,6 +46,7 @@ DB 구조, 권한(RLS), 마이그레이션은 웹 저장소에 있고, 이 저�
 
 - 이름은 **단풍마당**. 로고는 `src/components/Logo.tsx`(웹과 같은 모양), 앱 아이콘은 `assets/images/*.png`
   (빨간 바탕 + 흰 단풍잎). 아이콘을 바꾸면 iOS(`icon.png`), 안드로이드(foreground/background/monochrome), 시작 화면을 같이 바꿉니다.
+- 목록의 지역 표시는 `ProvCode`(AB·BC… 약자), 가격은 가격 게시판(`PRICE_BOARDS`) 목록에서만 둘째 줄 맨 앞 (웹과 같음).
 - 지역 목록은 정렬(최신·조회)·기간(오늘·1주일·1개월)을 DB에서 처리하고, 20개씩 아래로 내리면 더 불러옵니다(`.range`).
 
 - 색은 `src/lib/theme.ts`(웹 globals.css와 같은 값)와 `constants.ts`의 지역·게시판 색만 씁니다.
