@@ -1,4 +1,4 @@
-# 캐나다 한인 커뮤니티 — 앱
+# 단풍마당 (캐나다 한인 커뮤니티) — 앱
 
 웹사이트 [canada-korean-community](https://github.com/Dongjeen/canada-korean-community)의 휴대폰 앱입니다.
 **같은 Supabase DB와 같은 회원**을 씁니다. 웹에서 쓴 글이 앱에 보이고, 앱에서 가입한 아이디로 웹에 로그인할 수 있습니다.
