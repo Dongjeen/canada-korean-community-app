@@ -29,7 +29,7 @@ if (Platform.OS !== "web") {
 
 // 웹사이트(web/lib/queries.ts)와 같은 모양으로 읽음. 외래키를 꼭 지정 (안 하면 PGRST201)
 export const POST_LIST_SELECT =
-  "id, prov, board, title, price, views, created_at, author_id, author:profiles!posts_author_id_fkey(nickname), comments(count)";
+  "id, prov, board, title, price, views, created_at, author_id, author:profiles!posts_author_id_fkey(nickname), likes(count), comments(count)";
 
 export type PostListItem = {
   id: number;
@@ -41,5 +41,6 @@ export type PostListItem = {
   created_at: string;
   author_id: string;
   author: { nickname: string } | null;
+  likes?: { count: number }[];
   comments: { count: number }[];
 };
