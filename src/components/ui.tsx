@@ -50,6 +50,7 @@ export function PostRow({
         <View style={s.meta}>
           <Text style={s.metaText}>{post.author?.nickname ?? "알 수 없음"}</Text>
           <Text style={s.metaText}>{timeAgo(post.created_at)}</Text>
+          {(post.likes?.[0]?.count ?? 0) > 0 && <Text style={s.metaText}>좋아요 {post.likes![0].count}</Text>}
           <Text style={s.metaText}>조회 {post.views.toLocaleString()}</Text>
         </View>
       </Pressable>
