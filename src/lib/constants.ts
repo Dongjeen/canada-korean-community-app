@@ -46,6 +46,17 @@ export function findProvince(slug: string): Province | undefined {
   return PROVINCES.find((p) => p.slug === slug.toLowerCase());
 }
 
+// "캐나다 전체" 목록 (/all, /all/jobs). 홈의 각 상자 "더보기"가 여기로 옴. DB에는 이런 지역 코드가 없고, 목록에서 지역을 거르지 않는다는 뜻
+export const CANADA: Province = {
+  code: "ALL", slug: "all", name: "캐나다 전체", en: "Canada", cities: "모든 지역의 글을 한곳에서", main: "전체",
+  short: "전체", abbr: "ALL", bg: "#eceef1", acc: "#24262b",
+};
+
+// 지역 페이지 주소용: 11개 지역 + all
+export function findArea(slug: string): Province | undefined {
+  return slug.toLowerCase() === CANADA.slug ? CANADA : findProvince(slug);
+}
+
 export function isBoardId(value: string): value is BoardId {
   return BOARDS.some((b) => b.id === value);
 }

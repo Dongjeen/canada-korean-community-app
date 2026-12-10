@@ -26,6 +26,8 @@ export default function RootLayout() {
         <Stack.Screen name="news" options={{ title: "한인 뉴스" }} />
         <Stack.Screen name="search" options={{ title: "검색" }} />
         <Stack.Screen name="me" options={{ title: "내 정보" }} />
+        <Stack.Screen name="messages/index" options={{ title: "쪽지함" }} />
+        <Stack.Screen name="messages/[id]" options={{ title: "쪽지" }} />
       </Stack>
     </AuthProvider>
   );

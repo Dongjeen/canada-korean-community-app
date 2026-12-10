@@ -45,8 +45,8 @@ export function AppHeader({ navigation, route, options, back }: NativeStackHeade
 }
 
 const s = StyleSheet.create({
-  // 웹 헤더처럼: 위에 빨간 띠, 흰 바탕, 아래 얇은 선
-  wrap: { backgroundColor: C.paper, borderTopWidth: 3, borderTopColor: C.maple, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost },
+  // 웹 헤더처럼: 흰 바탕 + 아래 얇은 선 (예전의 위쪽 빨간 띠는 어설퍼 보인다는 의견으로 뺌)
+  wrap: { backgroundColor: C.paper, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost },
   bar: { height: 52, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, gap: 4 },
   back: { width: 36, height: 36, alignItems: "center", justifyContent: "center", marginLeft: -6 },
   center: { flex: 1, minWidth: 0, justifyContent: "center", paddingLeft: 4 },

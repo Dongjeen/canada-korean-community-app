@@ -4,7 +4,7 @@
 import { useCallback, useRef, useState } from "react";
 import { Link, Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
-import { BOARDS, findProvince, isBoardId } from "@/lib/constants";
+import { BOARDS, findArea, isBoardId } from "@/lib/constants";
 import { POST_LIST_SELECT, supabase, type PostListItem } from "@/lib/supabase";
 import { BoardIcon } from "@/components/BoardIcon";
 import { Empty, PostRow, PRICE_BOARDS } from "@/components/ui";
@@ -28,15 +28,17 @@ const PERIODS = [
 ] as const;
 
 export default function RegionBoard() {
-  const params = useLocalSearchParams<{ prov: string; board?: string }>();
-  const prov = findProvince(params.prov ?? "");
+  const params = useLocalSearchParams<{ prov: string; board?: string; sort?: string; period?: string }>();
+  const prov = findArea(params.prov ?? ""); // 11개 지역 또는 all(캐나다 전체, 홈의 "더보기")
+  const isAll = prov?.slug === "all";
   const board = params.board && isBoardId(params.board) ? params.board : "all";
 
   const [posts, setPosts] = useState<PostListItem[] | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [refreshing, setRefreshing] = useState(false);
-  const [sort, setSort] = useState<(typeof SORTS)[number]["id"]>("latest");
-  const [period, setPeriod] = useState<(typeof PERIODS)[number]["id"]>("all");
+  // 홈의 "인기 글 더보기"는 ?sort=views&period=week 로 들어옴
+  const [sort, setSort] = useState<(typeof SORTS)[number]["id"]>(SORTS.find((x) => x.id === params.sort)?.id ?? "latest");
+  const [period, setPeriod] = useState<(typeof PERIODS)[number]["id"]>(PERIODS.find((x) => x.id === params.period)?.id ?? "all");
   const [hasMore, setHasMore] = useState(false);
   const loadingMore = useRef(false);
 
@@ -49,27 +51,29 @@ export default function RegionBoard() {
       let q = supabase
         .from("posts")
         .select(POST_LIST_SELECT)
-        .eq("prov", prov.code)
         .order(s.column, { ascending: false })
         .order("id", { ascending: false })
         .range(from, from + PAGE - 1);
+      if (!isAll) q = q.eq("prov", prov.code);
       if (board !== "all") q = q.eq("board", board);
       if (days) q = q.gte("created_at", new Date(Date.now() - days * 86_400_000).toISOString());
       const { data } = await q;
       return (data ?? []) as unknown as PostListItem[];
     },
-    [prov, board, sort, period]
+    [prov, isAll, board, sort, period]
   );
 
   const load = useCallback(async () => {
     if (!prov) return;
-    const [first, all] = await Promise.all([fetchPage(0), supabase.from("posts").select("board").eq("prov", prov.code)]);
+    let countsQ = supabase.from("posts").select("board");
+    if (!isAll) countsQ = countsQ.eq("prov", prov.code);
+    const [first, all] = await Promise.all([fetchPage(0), countsQ]);
     setPosts(first);
     setHasMore(first.length === PAGE);
     const c: Record<string, number> = { all: all.data?.length ?? 0 };
     for (const r of all.data ?? []) c[r.board] = (c[r.board] ?? 0) + 1;
     setCounts(c);
-  }, [prov, fetchPage]);
+  }, [prov, isAll, fetchPage]);
 
   async function loadMore() {
     if (!hasMore || loadingMore.current || !posts) return;
@@ -165,7 +169,7 @@ export default function RegionBoard() {
           maxLength={40}
           onSubmitEditing={(e) => {
             const q = e.nativeEvent.text.trim();
-            if (q) router.push({ pathname: "/search", params: { q, prov: prov.slug, ...(board !== "all" ? { board } : {}) } });
+            if (q) router.push({ pathname: "/search", params: { q, ...(isAll ? {} : { prov: prov.slug }), ...(board !== "all" ? { board } : {}) } });
           }}
           style={s.boardSearch}
         />
@@ -175,13 +179,13 @@ export default function RegionBoard() {
 
   return (
     <>
-      <Stack.Screen options={{ title: prov.short, headerRight: () => <HeaderUser /> }} />
+      <Stack.Screen options={{ title: isAll ? "캐나다 전체" : prov.short, headerRight: () => <HeaderUser /> }} />
       <FlatList
         contentInsetAdjustmentBehavior="automatic" 
         data={posts ?? []}
         keyExtractor={(p) => String(p.id)}
         ListHeaderComponent={header}
-        renderItem={({ item }) => <PostRow post={item} showBoard={board === "all"} showPrice={PRICE_BOARDS.includes(board)} />}
+        renderItem={({ item }) => <PostRow post={item} showBoard={board === "all"} showProv={isAll} showPrice={PRICE_BOARDS.includes(board)} />}
         ListEmptyComponent={posts ? <Empty>조건에 맞는 글이 없어요.</Empty> : undefined}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
