@@ -54,8 +54,11 @@ DB 구조, 권한(RLS), 마이그레이션은 웹 저장소에 있고, 이 저�
 - 바탕은 옅은 회색(`C.canvas`), 내용은 흰 블록(`C.paper`)으로 나누고 블록 사이는 8px 회색 틈.
 - iOS 26부터 헤더가 투명(Liquid Glass)이라, 화면의 가장 바깥 `ScrollView`/`FlatList`에는 꼭
   `contentInsetAdjustmentBehavior="automatic"`을 넣습니다. 없으면 내용이 헤더 밑으로 들어가 겹칩니다.
-- 헤더는 `enableLegacyHeaderAppearance()`(`_layout.tsx`)로 웹과 같은 흰 헤더 + 아래 구분선. 아이폰 26의 유리 헤더·시스템 버튼은
-  웹과 어울리지 않는다는 의견이 있어 쓰지 않습니다. 오른쪽 버튼은 모든 플랫폼에서 `HeaderUser`(검색 돋보기 + 로그인/닉네임).
+- 헤더는 `src/components/AppHeader.tsx`로 **직접 그립니다** (`_layout.tsx`의 `header` 옵션). 아이폰 26 기본 헤더는
+  `enableLegacyHeaderAppearance()`를 써도 뒤로·오른쪽 버튼을 유리 캡슐로 그려서 웹과 어울리지 않았습니다.
+  모양은 웹 헤더와 같게: 위 빨간 띠 3px, 흰 바탕, 아래 얇은 선, 왼쪽 `<` 뒤로(이전 화면이 없으면 홈), 제목, 오른쪽 `headerRight`.
+  화면에서는 지금처럼 `title`, `headerTitle`, `headerRight`만 정하면 됩니다. `headerTransparent`는 `false` 유지.
+  오른쪽 버튼은 모든 플랫폼에서 `HeaderUser`(검색 돋보기 + 로그인/닉네임).
 - 게시판 목록 위 "이 게시판에서 검색" → `/search?q=&prov=&board=` (웹과 같음).
 - 빨강(`maple`)은 단풍잎, 글쓰기·글 올리기 버튼, 댓글 수에만.
 - 글자 굵기는 400/500/600만. 메타 정보는 가운뎃점 대신 간격(`gap`)으로 나눕니다.
