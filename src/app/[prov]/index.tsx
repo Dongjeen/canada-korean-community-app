@@ -3,12 +3,12 @@
 // 카테고리는 주소 ?board=rent 로 바꿈 (화면을 새로 쌓지 않고 setParams)
 import { useCallback, useRef, useState } from "react";
 import { Link, Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, FlatList, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
 import { BOARDS, findProvince, isBoardId } from "@/lib/constants";
 import { POST_LIST_SELECT, supabase, type PostListItem } from "@/lib/supabase";
 import { BoardIcon } from "@/components/BoardIcon";
 import { Empty, PostRow, PRICE_BOARDS } from "@/components/ui";
-import { IosHeaderButtons, headerRightFor } from "@/components/HeaderUser";
+import { HeaderUser } from "@/components/HeaderUser";
 import { C } from "@/lib/theme";
 
 // "전체"는 게시판 색이 없으니 글자색과 옅은 회색으로
@@ -156,14 +156,26 @@ export default function RegionBoard() {
             </Pressable>
           ))}
         </View>
+        {/* 이 게시판에서 검색 (웹과 같음) → 검색 화면으로 지역·게시판을 넘김 */}
+        <TextInput
+          placeholder="이 게시판에서 검색"
+          placeholderTextColor={C.mist}
+          accessibilityLabel="이 게시판에서 검색"
+          returnKeyType="search"
+          maxLength={40}
+          onSubmitEditing={(e) => {
+            const q = e.nativeEvent.text.trim();
+            if (q) router.push({ pathname: "/search", params: { q, prov: prov.slug, ...(board !== "all" ? { board } : {}) } });
+          }}
+          style={s.boardSearch}
+        />
       </View>
     </View>
   );
 
   return (
     <>
-      <Stack.Screen options={{ title: prov.short, headerRight: headerRightFor }} />
-      {Platform.OS === "ios" && <IosHeaderButtons />}
+      <Stack.Screen options={{ title: prov.short, headerRight: () => <HeaderUser /> }} />
       <FlatList
         contentInsetAdjustmentBehavior="automatic" 
         data={posts ?? []}
@@ -203,6 +215,7 @@ const s = StyleSheet.create({
   listTitle: { fontSize: 16, fontWeight: "600", color: C.slate },
   listCount: { fontSize: 14, fontWeight: "400", color: C.fog },
   filters: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: C.paper, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost },
+  boardSearch: { width: "100%", height: 40, borderWidth: 1, borderColor: C.frost, borderRadius: 8, paddingHorizontal: 12, fontSize: 14.5, color: C.slate },
   segment: { flexDirection: "row", backgroundColor: C.snow, borderRadius: 8, padding: 2 },
   segBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6 },
   segOn: { backgroundColor: C.paper, borderWidth: StyleSheet.hairlineWidth, borderColor: C.frost },
