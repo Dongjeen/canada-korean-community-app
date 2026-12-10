@@ -1,4 +1,5 @@
 // 여러 화면에서 쓰는 작은 조각들
+import { useState } from "react";
 import { Link, type Href } from "expo-router";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableProps } from "react-native";
 import { boardOf, provinceByCode } from "@/lib/constants";
@@ -43,6 +44,7 @@ export function PostRow({
             {post.title}
           </Text>
           {comments > 0 && <Text style={s.comments}>{comments}</Text>}
+          <NewBadge iso={post.created_at} />
           {post.price ? <Text style={s.price} numberOfLines={1}>{post.price}</Text> : null}
         </View>
         <View style={s.meta}>
@@ -52,6 +54,17 @@ export function PostRow({
         </View>
       </Pressable>
     </Link>
+  );
+}
+
+// 24시간 안에 올라온 글 표시 "N"
+export function NewBadge({ iso }: { iso: string }) {
+  const [now] = useState(() => Date.now()); // 화면에 처음 그릴 때의 시각으로 고정 (다시 그릴 때마다 바뀌지 않게)
+  if (now - new Date(iso).getTime() > 24 * 60 * 60 * 1000) return null;
+  return (
+    <View accessibilityLabel="새 글" style={s.newBadge}>
+      <Text style={s.newBadgeText}>N</Text>
+    </View>
   );
 }
 
@@ -118,6 +131,8 @@ export function TextLink({ href, children }: { href: Href; children: string }) {
 export const Empty = ({ children }: { children: string }) => <Text style={s.empty}>{children}</Text>;
 
 const s = StyleSheet.create({
+  newBadge: { flexShrink: 0, backgroundColor: C.maple, borderRadius: 3, paddingHorizontal: 4 },
+  newBadgeText: { color: "#fff", fontSize: 10.5, fontWeight: "600", lineHeight: 15 },
   tag: { flexShrink: 0, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 1 },
   tagText: { fontSize: 12.5, fontWeight: "500", lineHeight: 19 },
   row: { paddingHorizontal: 16, paddingVertical: 11, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost, backgroundColor: C.paper },
