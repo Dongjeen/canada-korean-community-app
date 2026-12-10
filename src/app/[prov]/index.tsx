@@ -3,12 +3,12 @@
 // 카테고리는 주소 ?board=rent 로 바꿈 (화면을 새로 쌓지 않고 setParams)
 import { useCallback, useRef, useState } from "react";
 import { Link, Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { BOARDS, findProvince, isBoardId } from "@/lib/constants";
 import { POST_LIST_SELECT, supabase, type PostListItem } from "@/lib/supabase";
 import { BoardIcon } from "@/components/BoardIcon";
 import { Empty, PostRow } from "@/components/ui";
-import { HeaderUser } from "@/components/HeaderUser";
+import { IosHeaderButtons, headerRightFor } from "@/components/HeaderUser";
 import { C } from "@/lib/theme";
 
 // "전체"는 게시판 색이 없으니 글자색과 옅은 회색으로
@@ -162,7 +162,8 @@ export default function RegionBoard() {
 
   return (
     <>
-      <Stack.Screen options={{ title: prov.short, headerRight: () => <HeaderUser /> }} />
+      <Stack.Screen options={{ title: prov.short, headerRight: headerRightFor }} />
+      {Platform.OS === "ios" && <IosHeaderButtons />}
       <FlatList
         contentInsetAdjustmentBehavior="automatic" 
         data={posts ?? []}
