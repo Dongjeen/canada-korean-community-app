@@ -71,7 +71,7 @@ export default function Home() {
           right={
             mine ? (
               <Link href={`/${mine.slug}`} style={StyleSheet.flatten([s.mine, { backgroundColor: mine.bg, color: mine.acc }])}>
-                {`내 지역 ${mine.short}`}
+                {`내 지역 ${mine.abbr}`}
               </Link>
             ) : undefined
           }
@@ -81,9 +81,9 @@ export default function Home() {
         <View style={s.grid}>
           {PROVINCES.map((p) => (
             <Link key={p.code} href={`/${p.slug}`} asChild>
-              <Pressable style={StyleSheet.flatten([s.tile, { backgroundColor: p.bg }])}>
+              <Pressable accessibilityLabel={`${p.name} ${p.main}`} style={StyleSheet.flatten([s.tile, { backgroundColor: p.bg }])}>
                 <Text style={[s.tileName, { color: p.acc }]} numberOfLines={1}>
-                  {p.short}
+                  {p.abbr}
                 </Text>
                 <Text style={s.tileCity} numberOfLines={1}>
                   {p.main}

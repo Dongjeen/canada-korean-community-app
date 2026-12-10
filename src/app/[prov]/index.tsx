@@ -179,7 +179,7 @@ export default function RegionBoard() {
 
   return (
     <>
-      <Stack.Screen options={{ title: isAll ? "캐나다 전체" : prov.short, headerRight: () => <HeaderUser /> }} />
+      <Stack.Screen options={{ title: isAll ? "캐나다 전체" : prov.abbr, headerRight: () => <HeaderUser /> }} />
       <FlatList
         contentInsetAdjustmentBehavior="automatic" 
         data={posts ?? []}
