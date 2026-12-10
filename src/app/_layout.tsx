@@ -23,6 +23,7 @@ export default function RootLayout() {
         <Stack.Screen name="post/[id]" options={{ title: "" }} />
         <Stack.Screen name="login" options={{ title: "로그인" }} />
         <Stack.Screen name="news" options={{ title: "한인 뉴스" }} />
+        <Stack.Screen name="search" options={{ title: "검색" }} />
         <Stack.Screen name="me" options={{ title: "내 정보" }} />
       </Stack>
     </AuthProvider>
