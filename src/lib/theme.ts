@@ -6,7 +6,8 @@ export const C = {
   slate: "#24262b",
   fog: "#4f545c", // 보조 글자 (흰 바탕 대비 7.6:1)
   mist: "#6b7079", // 가장 옅은 글자 (대비 5:1, 접근성 기준 4.5:1 이상)
-  frost: "#ebecef",
+  frost: "#ebecef", // 구분선
+  line: "#d5d8de", // 버튼·입력칸 테두리 (구분선보다 진해서 버튼 경계가 보임)
   maple: "#d52b1e",
   mapleDark: "#b52217",
 };

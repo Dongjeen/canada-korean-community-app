@@ -94,7 +94,7 @@ const s = StyleSheet.create({
   wrap: { flexGrow: 1, padding: 20, gap: 16, backgroundColor: C.paper },
   h1: { fontSize: 22, fontWeight: "600", color: C.slate },
   label: { fontSize: 14, fontWeight: "500", color: C.slate },
-  input: { height: 48, borderWidth: 1, borderColor: C.frost, borderRadius: 8, paddingHorizontal: 12, fontSize: 16, color: C.slate },
+  input: { height: 48, borderWidth: 1, borderColor: C.line, borderRadius: 8, paddingHorizontal: 12, fontSize: 16, color: C.slate },
   error: { fontSize: 14, color: C.maple },
   switch: { textAlign: "center", fontSize: 14, color: C.fog },
   switchLink: { color: C.slate, fontWeight: "500", textDecorationLine: "underline" },

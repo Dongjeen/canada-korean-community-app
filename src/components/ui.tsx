@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link, type Href } from "expo-router";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableProps } from "react-native";
+import Svg, { Circle, Path } from "react-native-svg";
 import { boardOf, provinceByCode } from "@/lib/constants";
 import type { PostListItem } from "@/lib/supabase";
 import type { NewsItem } from "@/lib/news";
@@ -64,13 +65,41 @@ export function PostRow({
         </View>
         <View style={s.meta}>
           {showPrice && post.price ? <Text style={s.price}>{post.price}</Text> : null}
-          <Text style={s.metaText}>{post.author?.nickname ?? "알 수 없음"}</Text>
+          {/* 글쓴이는 진한 회색으로 따로 보이게, 좋아요·조회는 글자 대신 작은 그림 + 숫자 (웹과 같음) */}
+          <Text style={s.author} numberOfLines={1}>
+            {post.author?.nickname ?? "알 수 없음"}
+          </Text>
           <Text style={s.metaText}>{timeAgo(post.created_at)}</Text>
-          {(post.likes?.[0]?.count ?? 0) > 0 && <Text style={s.metaText}>좋아요 {post.likes![0].count}</Text>}
-          <Text style={s.metaText}>조회 {post.views.toLocaleString()}</Text>
+          {(post.likes?.[0]?.count ?? 0) > 0 && (
+            <View style={s.stat} accessibilityLabel={`좋아요 ${post.likes![0].count}`}>
+              <HeartIcon />
+              <Text style={s.metaText}>{post.likes![0].count}</Text>
+            </View>
+          )}
+          <View style={s.stat} accessibilityLabel={`조회 ${post.views}`}>
+            <EyeIcon />
+            <Text style={s.metaText}>{post.views.toLocaleString()}</Text>
+          </View>
         </View>
       </Pressable>
     </Link>
+  );
+}
+
+function HeartIcon() {
+  return (
+    <Svg viewBox="0 0 24 24" width={13} height={13} fill="none">
+      <Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" stroke={C.mist} strokeWidth={2} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+function EyeIcon() {
+  return (
+    <Svg viewBox="0 0 24 24" width={14} height={14} fill="none">
+      <Path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" stroke={C.mist} strokeWidth={2} strokeLinejoin="round" />
+      <Circle cx={12} cy={12} r={2.8} stroke={C.mist} strokeWidth={2} />
+    </Svg>
   );
 }
 
@@ -124,7 +153,7 @@ export function Button({
       disabled={loading || rest.disabled}
       style={({ pressed }) => [
         s.button,
-        primary ? { backgroundColor: pressed ? C.mapleDark : C.maple } : { borderWidth: 1, borderColor: C.frost, backgroundColor: pressed ? C.snow : C.paper },
+        primary ? { backgroundColor: pressed ? C.mapleDark : C.maple } : { borderWidth: 1, borderColor: C.line, backgroundColor: pressed ? C.snow : C.paper },
         (loading || rest.disabled) && { opacity: 0.6 },
       ]}
     >
@@ -156,9 +185,11 @@ const s = StyleSheet.create({
   titleLine: { flexDirection: "row", alignItems: "center", gap: 6 },
   prov: { flexShrink: 0, width: 26, fontSize: 12.5, fontWeight: "600" },
   title: { flexShrink: 1, fontSize: 15, color: C.slate },
-  comments: { flexShrink: 0, fontSize: 13, fontWeight: "600", color: C.maple },
+  comments: { flexShrink: 0, fontSize: 13, fontWeight: "600", color: C.maple, marginLeft: 2 },
   price: { fontSize: 13.5, fontWeight: "600", color: C.slate },
-  meta: { flexDirection: "row", gap: 10, marginTop: 3 },
+  meta: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 4 },
+  author: { flexShrink: 1, maxWidth: 140, fontSize: 13, fontWeight: "500", color: C.fog },
+  stat: { flexDirection: "row", alignItems: "center", gap: 3 },
   metaText: { fontSize: 13, color: C.mist },
   newsTitle: { fontSize: 14.5, lineHeight: 20, color: C.slate },
   sectionHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 8, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, backgroundColor: C.paper, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost },

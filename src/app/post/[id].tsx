@@ -252,7 +252,7 @@ const s = StyleSheet.create({
   price: { fontSize: 18, fontWeight: "600", color: C.slate },
   body: { paddingHorizontal: 16, paddingTop: 16, fontSize: 17, lineHeight: 28, color: C.slate },
   actions: { flexDirection: "row", alignItems: "center", gap: 16, paddingHorizontal: 16, marginTop: 24 },
-  like: { borderWidth: 1, borderColor: C.frost, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 },
+  like: { borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 },
   small: { fontSize: 14, color: C.fog },
   commentHead: { marginTop: 28, marginHorizontal: 16, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: C.slate },
   commentTitle: { fontSize: 16, fontWeight: "600", color: C.slate },
