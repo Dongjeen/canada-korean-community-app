@@ -129,10 +129,10 @@ const s = StyleSheet.create({
   meta: { flexDirection: "row", gap: 10, marginTop: 3 },
   metaText: { fontSize: 13, color: C.mist },
   newsTitle: { fontSize: 14.5, lineHeight: 20, color: C.slate },
-  sectionHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", paddingHorizontal: 16, paddingTop: 20, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: C.slate, marginHorizontal: 0 },
+  sectionHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 8, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 10, backgroundColor: C.paper, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost },
   sectionTitle: { fontSize: 16, fontWeight: "600", color: C.slate },
   button: { height: 48, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
   buttonText: { fontSize: 16, fontWeight: "500" },
   textLink: { fontSize: 13.5, color: C.fog },
-  empty: { paddingVertical: 48, textAlign: "center", fontSize: 15, color: C.fog },
+  empty: { paddingVertical: 48, textAlign: "center", fontSize: 15, color: C.fog, backgroundColor: C.paper },
 });
