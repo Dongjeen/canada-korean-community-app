@@ -89,8 +89,8 @@ const s = StyleSheet.create({
   where: { fontSize: 15, fontWeight: "600", marginBottom: 4 },
   label: { marginTop: 8, fontSize: 14, fontWeight: "500", color: C.slate },
   boards: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  chip: { borderWidth: 1, borderColor: C.frost, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 7 },
+  chip: { borderWidth: 1, borderColor: C.line, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 7 },
   chipText: { fontSize: 14, color: C.slate },
-  input: { height: 48, borderWidth: 1, borderColor: C.frost, borderRadius: 8, paddingHorizontal: 12, fontSize: 16, color: C.slate },
+  input: { height: 48, borderWidth: 1, borderColor: C.line, borderRadius: 8, paddingHorizontal: 12, fontSize: 16, color: C.slate },
   error: { fontSize: 14, color: C.maple },
 });

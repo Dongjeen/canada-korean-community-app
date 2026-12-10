@@ -111,7 +111,7 @@ const s = StyleSheet.create({
   top: { backgroundColor: C.paper, paddingTop: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost },
   input: { marginHorizontal: 16, height: 44, borderRadius: 8, backgroundColor: C.snow, paddingHorizontal: 12, fontSize: 16, color: C.slate },
   chips: { gap: 6, paddingHorizontal: 16, paddingVertical: 10 },
-  chip: { borderWidth: 1, borderColor: C.frost, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 6 },
+  chip: { borderWidth: 1, borderColor: C.line, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 6 },
   chipText: { fontSize: 13.5, color: C.slate },
   boardNote: { paddingHorizontal: 16, paddingTop: 8, fontSize: 13.5, color: C.fog },
   count: { paddingHorizontal: 16, paddingBottom: 10, fontSize: 15, fontWeight: "600", color: C.slate },
