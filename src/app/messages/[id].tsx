@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 import { confirm, notify } from "@/lib/confirm";
-import { CONVERSATION_SELECT, SAFETY_NOTICE, messageErrorText, type ConversationRow, type MessageRow } from "@/lib/messages";
+import { CONVERSATION_SELECT, SAFETY_NOTICE, emitMessagesRead, isReadByOther, isUnread, messageErrorText, type ConversationRow, type MessageRow } from "@/lib/messages";
 import { timeAgo } from "@/lib/time";
 import { Empty } from "@/components/ui";
 import { C } from "@/lib/theme";
@@ -41,7 +41,12 @@ export default function ConversationScreen() {
       const otherId = row.starter_id === userId ? row.owner_id : row.starter_id;
       const { data: b } = await supabase.from("blocks").select("blocked_id").eq("blocked_id", otherId).maybeSingle();
       setBlocked(!!b);
-      void supabase.rpc("mark_conversation_read", { p_conversation_id: convId });
+      // 안 읽은 게 있을 때만 읽음 기록 → 저장이 끝난 "다음에" 헤더 숫자를 다시 세게 알림
+      // (예전에는 저장을 기다리지 않아서 답장을 보내야만 숫자가 사라졌음)
+      if (isUnread(userId, row)) {
+        await supabase.rpc("mark_conversation_read", { p_conversation_id: convId });
+        emitMessagesRead();
+      }
     }
   }, [userId, convId]);
 
@@ -61,6 +66,7 @@ export default function ConversationScreen() {
   const iAmStarter = conv.starter_id === userId;
   const other = (iAmStarter ? conv.owner : conv.starter)?.nickname ?? "알 수 없음";
   const otherLeft = !!(iAmStarter ? conv.owner_left_at : conv.starter_left_at);
+  const lastMineId = [...messages].reverse().find((m) => m.sender_id === userId)?.id;
 
   async function send() {
     const body = draft.trim();
@@ -132,6 +138,9 @@ export default function ConversationScreen() {
                 </View>
                 <View style={s.meta}>
                   <Text style={s.metaText}>{timeAgo(m.created_at)}</Text>
+                  {/* 안 읽은 내 쪽지는 "안 읽음", 읽었으면 마지막 쪽지에만 "읽음" (웹과 같음) */}
+                  {mine && !isReadByOther(userId, conv, m) && <Text style={[s.metaText, s.unread]}>안 읽음</Text>}
+                  {mine && isReadByOther(userId, conv, m) && m.id === lastMineId && <Text style={[s.metaText, s.read]}>읽음</Text>}
                   {!mine && !m.is_hidden && (
                     <Text style={s.metaText} onPress={() => report(m.id)} accessibilityRole="button">
                       신고
@@ -189,6 +198,8 @@ const s = StyleSheet.create({
   bubbleText: { fontSize: 15, lineHeight: 22, color: C.slate },
   meta: { flexDirection: "row", gap: 12, paddingHorizontal: 4 },
   metaText: { fontSize: 12, color: C.mist },
+  unread: { color: C.maple, fontWeight: "500" },
+  read: { color: C.spruce, fontWeight: "500" },
   bar: { padding: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.frost, backgroundColor: C.paper },
   inputRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   input: { flex: 1, minHeight: 44, maxHeight: 120, borderWidth: 1, borderColor: C.line, borderRadius: 8, paddingHorizontal: 12, paddingTop: 11, paddingBottom: 11, fontSize: 15, color: C.slate },

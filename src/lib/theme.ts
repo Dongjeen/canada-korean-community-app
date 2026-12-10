@@ -9,5 +9,6 @@ export const C = {
   frost: "#ebecef", // 구분선
   line: "#d5d8de", // 버튼·입력칸 테두리 (구분선보다 진해서 버튼 경계가 보임)
   maple: "#d52b1e",
+  spruce: "#2f6b57", // 초록 (읽음, 완료 표시)
   mapleDark: "#b52217",
 };

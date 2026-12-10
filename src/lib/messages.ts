@@ -50,3 +50,21 @@ export function isUnread(me: string, c: ConversationRow) {
   const readAt = c.starter_id === me ? c.starter_read_at : c.owner_read_at;
   return c.last_sender_id !== me && (!readAt || c.last_message_at > readAt);
 }
+
+// 읽음 기록이 DB에 저장되면 헤더 숫자에 알려 다시 세게 함 (화면끼리 주고받는 작은 알림)
+const readListeners = new Set<() => void>();
+export function onMessagesRead(fn: () => void) {
+  readListeners.add(fn);
+  return () => {
+    readListeners.delete(fn);
+  };
+}
+export function emitMessagesRead() {
+  readListeners.forEach((fn) => fn());
+}
+
+// 상대가 대화방을 마지막으로 연 시각보다 먼저 보낸 내 쪽지는 읽은 것
+export function isReadByOther(me: string, c: ConversationRow, m: MessageRow) {
+  const otherReadAt = c.starter_id === me ? c.owner_read_at : c.starter_read_at;
+  return !!otherReadAt && new Date(m.created_at).getTime() <= new Date(otherReadAt).getTime();
+}
