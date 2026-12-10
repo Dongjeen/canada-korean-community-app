@@ -7,7 +7,7 @@ import { POST_LIST_SELECT, supabase, type PostListItem } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 import { notify } from "@/lib/confirm";
 import { timeAgo } from "@/lib/time";
-import { Button, Empty, PostRow } from "@/components/ui";
+import { Button, Empty, PostRow, ProvCode } from "@/components/ui";
 import { C } from "@/lib/theme";
 
 type Tab = "posts" | "comments" | "likes" | "settings";
@@ -151,14 +151,13 @@ export default function Me() {
           <Empty>아직 쓴 댓글이 없어요.</Empty>
         ) : (
           comments.map((c) => {
-            const prov = c.post ? provinceByCode(c.post.prov) : undefined;
             return (
               <Pressable key={c.id} onPress={() => c.post && router.push(`/post/${c.post.id}`)} style={s.commentRow}>
                 <Text style={s.commentBody} numberOfLines={2}>
                   {c.body}
                 </Text>
                 <View style={{ flexDirection: "row", gap: 8, marginTop: 3 }}>
-                  {prov && <Text style={{ fontSize: 13, fontWeight: "500", color: prov.acc }}>{prov.short}</Text>}
+                  {c.post && <ProvCode code={c.post.prov} />}
                   <Text style={[s.meta, { flexShrink: 1, color: C.fog }]} numberOfLines={1}>
                     {c.post?.title ?? "삭제된 글"}
                   </Text>

@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { BoardIcon } from "@/components/BoardIcon";
 import { getNews, type NewsItem } from "@/lib/news";
 import { POST_LIST_SELECT, supabase, type PostListItem } from "@/lib/supabase";
-import { Empty, NewsRow, PostRow, SectionTitle, TextLink } from "@/components/ui";
+import { Empty, NewsRow, PostRow, ProvCode, SectionTitle, TextLink } from "@/components/ui";
 import { IosHeaderButtons, headerRightFor } from "@/components/HeaderUser";
 import { Logo } from "@/components/Logo";
 import { C } from "@/lib/theme";
@@ -100,7 +100,6 @@ export default function Home() {
 
         {popular.length > 0 && <SectionTitle>인기 글</SectionTitle>}
         {popular.map((p, i) => {
-          const prov = provinceByCode(p.prov);
           return (
             <Link key={p.id} href={`/post/${p.id}`} asChild>
               <Pressable style={s.popRow}>
@@ -108,7 +107,7 @@ export default function Home() {
                 <Text style={s.popTitle} numberOfLines={1}>
                   {p.title}
                 </Text>
-                {prov && <Text style={[s.popProv, { color: prov.acc }]}>{prov.short}</Text>}
+                <ProvCode code={p.prov} />
               </Pressable>
             </Link>
           );
@@ -128,15 +127,13 @@ export default function Home() {
                 <Text style={s.boardEmpty}>아직 글이 없어요.</Text>
               ) : (
                 list.map((p) => {
-                  const prov = provinceByCode(p.prov);
                   return (
                     <Link key={p.id} href={`/post/${p.id}`} asChild>
                       <Pressable style={s.boardRow}>
-                        {prov && <Text style={[s.popProv, { color: prov.acc }]}>{prov.short}</Text>}
+                        <ProvCode code={p.prov} />
                         <Text style={s.popTitle} numberOfLines={1}>
                           {p.title}
                         </Text>
-                        {p.price ? <Text style={s.boardPrice}>{p.price}</Text> : null}
                       </Pressable>
                     </Link>
                   );

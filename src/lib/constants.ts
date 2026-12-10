@@ -8,6 +8,7 @@ export type Province = {
   cities: string;
   main: string;
   short: string; // 휴대폰처럼 좁은 화면에서 쓰는 짧은 이름
+  abbr: string; // 글 목록에서 쓰는 주 약자 (캐나다 주소에 쓰는 2글자, 준주는 TER). 길이가 같아서 목록이 가지런함
   bg: string;
   acc: string;
   wide?: boolean;
@@ -15,17 +16,17 @@ export type Province = {
 
 // 앨버타는 주 꽃인 들장미(wild rose) 분홍. 빨강은 단풍잎·글쓰기 버튼 전용이라 지역 색으로 쓰지 않음
 export const PROVINCES: Province[] = [
-  { code: "AB", short: "앨버타", slug: "ab", name: "앨버타", en: "Alberta", cities: "캘거리, 에드먼턴, 레드디어", main: "캘거리", bg: "#FCE4EF", acc: "#B8175A" },
-  { code: "BC", short: "BC", slug: "bc", name: "브리티시컬럼비아", en: "British Columbia", cities: "밴쿠버, 버나비, 리치먼드", main: "밴쿠버", bg: "#D9F0E6", acc: "#0B6B4F" },
-  { code: "ON", short: "온타리오", slug: "on", name: "온타리오", en: "Ontario", cities: "토론토, 미시사가, 마컴", main: "토론토", bg: "#DCE8FF", acc: "#1D4ED8" },
-  { code: "QC", short: "퀘벡", slug: "qc", name: "퀘벡", en: "Quebec", cities: "몬트리올, 라발", main: "몬트리올", bg: "#E9E2FF", acc: "#5B3ED6" },
-  { code: "MB", short: "매니토바", slug: "mb", name: "매니토바", en: "Manitoba", cities: "위니펙", main: "위니펙", bg: "#FFEDBE", acc: "#8A5B00" },
-  { code: "SK", short: "서스캐처원", slug: "sk", name: "서스캐처원", en: "Saskatchewan", cities: "새스커툰, 리자이나", main: "새스커툰", bg: "#E2F2C9", acc: "#3F6B12" },
-  { code: "NS", short: "노바스코샤", slug: "ns", name: "노바스코샤", en: "Nova Scotia", cities: "핼리팩스", main: "핼리팩스", bg: "#D6EEFA", acc: "#075E85" },
-  { code: "NB", short: "뉴브런즈윅", slug: "nb", name: "뉴브런즈윅", en: "New Brunswick", cities: "멍턴, 프레더릭턴", main: "멍턴", bg: "#D5F3EE", acc: "#0F6E66" },
-  { code: "NL", short: "뉴펀들랜드", slug: "nl", name: "뉴펀들랜드 래브라도", en: "Newfoundland", cities: "세인트존스", main: "세인트존스", bg: "#E4E7EC", acc: "#334155" },
-  { code: "PE", short: "PEI", slug: "pe", name: "프린스에드워드아일랜드", en: "Prince Edward Island", cities: "샬럿타운", main: "샬럿타운", bg: "#FFF0C2", acc: "#7A4A00" },
-  { code: "TERR", short: "준주", slug: "terr", name: "준주", en: "Territories", cities: "유콘, 노스웨스트, 누나부트", main: "화이트호스", bg: "#EDEDEA", acc: "#3F3F46", wide: true },
+  { code: "AB", abbr: "AB", short: "앨버타", slug: "ab", name: "앨버타", en: "Alberta", cities: "캘거리, 에드먼턴, 레드디어", main: "캘거리", bg: "#FCE4EF", acc: "#B8175A" },
+  { code: "BC", abbr: "BC", short: "BC", slug: "bc", name: "브리티시컬럼비아", en: "British Columbia", cities: "밴쿠버, 버나비, 리치먼드", main: "밴쿠버", bg: "#D9F0E6", acc: "#0B6B4F" },
+  { code: "ON", abbr: "ON", short: "온타리오", slug: "on", name: "온타리오", en: "Ontario", cities: "토론토, 미시사가, 마컴", main: "토론토", bg: "#DCE8FF", acc: "#1D4ED8" },
+  { code: "QC", abbr: "QC", short: "퀘벡", slug: "qc", name: "퀘벡", en: "Quebec", cities: "몬트리올, 라발", main: "몬트리올", bg: "#E9E2FF", acc: "#5B3ED6" },
+  { code: "MB", abbr: "MB", short: "매니토바", slug: "mb", name: "매니토바", en: "Manitoba", cities: "위니펙", main: "위니펙", bg: "#FFEDBE", acc: "#8A5B00" },
+  { code: "SK", abbr: "SK", short: "서스캐처원", slug: "sk", name: "서스캐처원", en: "Saskatchewan", cities: "새스커툰, 리자이나", main: "새스커툰", bg: "#E2F2C9", acc: "#3F6B12" },
+  { code: "NS", abbr: "NS", short: "노바스코샤", slug: "ns", name: "노바스코샤", en: "Nova Scotia", cities: "핼리팩스", main: "핼리팩스", bg: "#D6EEFA", acc: "#075E85" },
+  { code: "NB", abbr: "NB", short: "뉴브런즈윅", slug: "nb", name: "뉴브런즈윅", en: "New Brunswick", cities: "멍턴, 프레더릭턴", main: "멍턴", bg: "#D5F3EE", acc: "#0F6E66" },
+  { code: "NL", abbr: "NL", short: "뉴펀들랜드", slug: "nl", name: "뉴펀들랜드 래브라도", en: "Newfoundland", cities: "세인트존스", main: "세인트존스", bg: "#E4E7EC", acc: "#334155" },
+  { code: "PE", abbr: "PE", short: "PEI", slug: "pe", name: "프린스에드워드아일랜드", en: "Prince Edward Island", cities: "샬럿타운", main: "샬럿타운", bg: "#FFF0C2", acc: "#7A4A00" },
+  { code: "TERR", abbr: "TER", short: "준주", slug: "terr", name: "준주", en: "Territories", cities: "유콘, 노스웨스트, 누나부트", main: "화이트호스", bg: "#EDEDEA", acc: "#3F3F46", wide: true },
 ];
 
 export const BOARDS = [
