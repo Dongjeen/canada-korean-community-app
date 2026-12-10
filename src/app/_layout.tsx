@@ -1,12 +1,9 @@
 // 앱 전체 틀: 로그인 상태 상자 + 화면 쌓기(Stack). 뒤로 가기는 휴대폰 기본 동작 그대로.
-import { Stack, enableLegacyHeaderAppearance } from "expo-router";
+import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { AuthProvider } from "@/lib/auth";
 import { C } from "@/lib/theme";
-
-// 아이폰(iOS 26)의 유리(Liquid Glass) 헤더 대신 웹사이트와 같은 흰 헤더 + 아래 구분선.
-// 유리 헤더는 버튼이 아이폰 전용 모양이라 웹과 어울리지 않았음 (Expo 문서의 enableLegacyHeaderAppearance)
-enableLegacyHeaderAppearance();
+import { AppHeader } from "@/components/AppHeader";
 
 export default function RootLayout() {
   return (
@@ -14,11 +11,10 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
-          headerTintColor: C.slate,
-          headerTitleStyle: { fontSize: 17, fontWeight: "600" },
-          headerShadowVisible: true, // 아래 얇은 구분선 (웹 헤더의 border-b와 같은 역할)
-          headerStyle: { backgroundColor: C.paper },
-          headerBackButtonDisplayMode: "minimal",
+          // 머리(헤더)는 직접 그림: 아이폰 26 기본 헤더는 버튼을 유리 캡슐로 그려 웹과 어울리지 않음
+          header: (props) => <AppHeader {...props} />,
+          // iOS 26은 헤더를 기본으로 투명하게 띄워 내용이 밑으로 들어감 → 직접 그린 헤더 아래에서 내용이 시작하게
+          headerTransparent: false,
           contentStyle: { backgroundColor: C.canvas },
         }}
       >
