@@ -1,9 +1,9 @@
 // 지역 게시판: 지역 이름 + 아이콘 카테고리(4칸×2줄) + 글 목록.
 // 색: 카테고리 아이콘·태그는 게시판마다 고유 색, 지역 색은 지역 이름과 왼쪽 띠에만 (한 색으로 도배하지 않음)
 // 카테고리는 주소 ?board=rent 로 바꿈 (화면을 새로 쌓지 않고 setParams)
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Link, Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { BOARDS, findProvince, isBoardId } from "@/lib/constants";
 import { POST_LIST_SELECT, supabase, type PostListItem } from "@/lib/supabase";
 import { BoardIcon } from "@/components/BoardIcon";
@@ -14,6 +14,19 @@ import { C } from "@/lib/theme";
 // "전체"는 게시판 색이 없으니 글자색과 옅은 회색으로
 const ALL = { id: "all", name: "전체", color: C.slate, tint: "#eceef1" };
 
+// 정렬·기간 (웹 BoardList와 같은 이름). 앱은 DB에서 20개씩 이어서 받음 (아래로 내리면 더 불러옴)
+const PAGE = 20;
+const SORTS = [
+  { id: "latest", name: "최신순", column: "created_at" },
+  { id: "views", name: "조회순", column: "views" },
+] as const;
+const PERIODS = [
+  { id: "all", name: "전체 기간", days: 0 },
+  { id: "day", name: "오늘", days: 1 },
+  { id: "week", name: "1주일", days: 7 },
+  { id: "month", name: "1개월", days: 30 },
+] as const;
+
 export default function RegionBoard() {
   const params = useLocalSearchParams<{ prov: string; board?: string }>();
   const prov = findProvince(params.prov ?? "");
@@ -22,17 +35,50 @@ export default function RegionBoard() {
   const [posts, setPosts] = useState<PostListItem[] | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [refreshing, setRefreshing] = useState(false);
+  const [sort, setSort] = useState<(typeof SORTS)[number]["id"]>("latest");
+  const [period, setPeriod] = useState<(typeof PERIODS)[number]["id"]>("all");
+  const [hasMore, setHasMore] = useState(false);
+  const loadingMore = useRef(false);
+
+  // from번째부터 20개. 정렬·기간은 DB에서 처리
+  const fetchPage = useCallback(
+    async (from: number) => {
+      if (!prov) return [];
+      const s = SORTS.find((x) => x.id === sort)!;
+      const days = PERIODS.find((x) => x.id === period)!.days;
+      let q = supabase
+        .from("posts")
+        .select(POST_LIST_SELECT)
+        .eq("prov", prov.code)
+        .order(s.column, { ascending: false })
+        .order("id", { ascending: false })
+        .range(from, from + PAGE - 1);
+      if (board !== "all") q = q.eq("board", board);
+      if (days) q = q.gte("created_at", new Date(Date.now() - days * 86_400_000).toISOString());
+      const { data } = await q;
+      return (data ?? []) as unknown as PostListItem[];
+    },
+    [prov, board, sort, period]
+  );
 
   const load = useCallback(async () => {
     if (!prov) return;
-    let q = supabase.from("posts").select(POST_LIST_SELECT).eq("prov", prov.code).order("created_at", { ascending: false }).limit(50);
-    if (board !== "all") q = q.eq("board", board);
-    const [list, all] = await Promise.all([q, supabase.from("posts").select("board").eq("prov", prov.code)]);
-    setPosts((list.data ?? []) as unknown as PostListItem[]);
+    const [first, all] = await Promise.all([fetchPage(0), supabase.from("posts").select("board").eq("prov", prov.code)]);
+    setPosts(first);
+    setHasMore(first.length === PAGE);
     const c: Record<string, number> = { all: all.data?.length ?? 0 };
     for (const r of all.data ?? []) c[r.board] = (c[r.board] ?? 0) + 1;
     setCounts(c);
-  }, [prov, board]);
+  }, [prov, fetchPage]);
+
+  async function loadMore() {
+    if (!hasMore || loadingMore.current || !posts) return;
+    loadingMore.current = true;
+    const next = await fetchPage(posts.length);
+    setPosts([...posts, ...next]);
+    setHasMore(next.length === PAGE);
+    loadingMore.current = false;
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -85,12 +131,31 @@ export default function RegionBoard() {
       </View>
       </View>
       <View style={s.listHead}>
-        <Text style={s.listTitle}>{current ? current.name : "전체 글"}</Text>
+        <Text style={s.listTitle}>
+          {current ? current.name : "전체 글"} <Text style={s.listCount}>{counts[board] ?? 0}</Text>
+        </Text>
         {current && (
           <Text style={s.desc} numberOfLines={1}>
             {current.desc}
           </Text>
         )}
+      </View>
+      {/* 정렬·기간 */}
+      <View style={s.filters}>
+        <View style={s.segment}>
+          {SORTS.map((x) => (
+            <Pressable key={x.id} role="radio" aria-checked={sort === x.id} onPress={() => setSort(x.id)} style={[s.segBtn, sort === x.id && s.segOn]}>
+              <Text style={[s.segText, sort === x.id && s.segTextOn]}>{x.name}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <View style={s.segment}>
+          {PERIODS.map((x) => (
+            <Pressable key={x.id} role="radio" aria-checked={period === x.id} onPress={() => setPeriod(x.id)} style={[s.segBtn, period === x.id && s.segOn]}>
+              <Text style={[s.segText, period === x.id && s.segTextOn]}>{x.id === "all" ? "전체" : x.name}</Text>
+            </Pressable>
+          ))}
+        </View>
       </View>
     </View>
   );
@@ -104,7 +169,10 @@ export default function RegionBoard() {
         keyExtractor={(p) => String(p.id)}
         ListHeaderComponent={header}
         renderItem={({ item }) => <PostRow post={item} showBoard={board === "all"} />}
-        ListEmptyComponent={posts ? <Empty>이 게시판에는 아직 글이 없어요.</Empty> : undefined}
+        ListEmptyComponent={posts ? <Empty>조건에 맞는 글이 없어요.</Empty> : undefined}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
+        ListFooterComponent={hasMore ? <ActivityIndicator style={{ paddingVertical: 18 }} color={C.fog} /> : undefined}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -132,5 +200,12 @@ const s = StyleSheet.create({
   catText: { fontSize: 13, color: C.slate },
   listHead: { flexDirection: "row", alignItems: "baseline", gap: 10, marginTop: 8, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: C.paper, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost },
   listTitle: { fontSize: 16, fontWeight: "600", color: C.slate },
+  listCount: { fontSize: 14, fontWeight: "400", color: C.fog },
+  filters: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: C.paper, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: C.frost },
+  segment: { flexDirection: "row", backgroundColor: C.snow, borderRadius: 8, padding: 2 },
+  segBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6 },
+  segOn: { backgroundColor: C.paper, borderWidth: StyleSheet.hairlineWidth, borderColor: C.frost },
+  segText: { fontSize: 13, color: C.fog },
+  segTextOn: { color: C.slate, fontWeight: "500" },
   desc: { flexShrink: 1, fontSize: 13, color: C.fog },
 });

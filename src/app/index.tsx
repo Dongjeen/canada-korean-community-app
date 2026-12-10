@@ -9,7 +9,7 @@ import { getNews, type NewsItem } from "@/lib/news";
 import { POST_LIST_SELECT, supabase, type PostListItem } from "@/lib/supabase";
 import { Empty, NewsRow, PostRow, SectionTitle, TextLink } from "@/components/ui";
 import { HeaderUser } from "@/components/HeaderUser";
-import { MapleLeaf } from "@/components/MapleLeaf";
+import { Logo } from "@/components/Logo";
 import { C } from "@/lib/theme";
 
 export default function Home() {
@@ -48,12 +48,7 @@ export default function Home() {
     <>
       <Stack.Screen
         options={{
-          headerTitle: () => (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <MapleLeaf size={20} color={C.maple} />
-              <Text style={{ fontSize: 17, fontWeight: "600", color: C.slate }}>캐나다 한인</Text>
-            </View>
-          ),
+          headerTitle: () => <Logo />,
           headerRight: () => <HeaderUser />,
         }}
       />

@@ -17,7 +17,7 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: C.canvas },
         }}
       >
-        <Stack.Screen name="index" options={{ title: "캐나다 한인" }} />
+        <Stack.Screen name="index" options={{ title: "단풍마당" }} />
         <Stack.Screen name="[prov]/index" options={{ title: "" }} />
         <Stack.Screen name="[prov]/write" options={{ title: "글쓰기" }} />
         <Stack.Screen name="post/[id]" options={{ title: "" }} />
