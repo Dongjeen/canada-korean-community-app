@@ -6,7 +6,7 @@ import { getNews, type NewsItem } from "@/lib/news";
 import { Empty, NewsRow } from "@/components/ui";
 import { C } from "@/lib/theme";
 
-const AREAS = [{ code: "CANADA", short: "전체", acc: C.slate }, ...PROVINCES];
+const AREAS = [{ code: "CANADA", abbr: "전체", name: "캐나다 전체", acc: C.slate }, ...PROVINCES];
 
 export default function News() {
   const [area, setArea] = useState("CANADA");
@@ -36,8 +36,8 @@ export default function News() {
             {AREAS.map((a) => {
               const active = a.code === area;
               return (
-                <Pressable key={a.code} onPress={() => choose(a.code)} style={[s.area, active && { backgroundColor: a.acc, borderColor: a.acc }]}>
-                  <Text style={[s.areaText, active && { color: "#fff", fontWeight: "600" }]}>{a.short}</Text>
+                <Pressable key={a.code} onPress={() => choose(a.code)} accessibilityLabel={a.name} style={[s.area, active && { backgroundColor: a.acc, borderColor: a.acc }]}>
+                  <Text style={[s.areaText, active && { color: "#fff", fontWeight: "600" }]}>{a.abbr}</Text>
                 </Pressable>
               );
             })}

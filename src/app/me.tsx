@@ -184,7 +184,7 @@ export default function Me() {
             내 지역 <Text style={{ fontWeight: "400", color: C.fog }}>홈에 바로가기로 보여요</Text>
           </Text>
           <View style={s.provGrid}>
-            {[{ code: null, short: "안 정함", acc: C.slate, bg: "#eceef1" }, ...PROVINCES].map((p) => {
+            {[{ code: null, abbr: "안 정함", acc: C.slate, bg: "#eceef1" }, ...PROVINCES].map((p) => {
               const active = (profile?.home_prov ?? null) === p.code;
               return (
                 <Pressable
@@ -194,7 +194,7 @@ export default function Me() {
                   onPress={() => saveHome(p.code)}
                   style={[s.provChip, active && { backgroundColor: p.bg, borderColor: p.acc }]}
                 >
-                  <Text style={[s.provChipText, active && { color: p.acc, fontWeight: "600" }]}>{p.short}</Text>
+                  <Text style={[s.provChipText, active && { color: p.acc, fontWeight: "600" }]}>{p.abbr}</Text>
                 </Pressable>
               );
             })}

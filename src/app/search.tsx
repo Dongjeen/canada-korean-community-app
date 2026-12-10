@@ -77,7 +77,7 @@ export default function Search() {
             </Text>
           )}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-            {[{ code: null, short: "전체", acc: C.slate, bg: "#eceef1" }, ...PROVINCES].map((p) => {
+            {[{ code: null, abbr: "전체", acc: C.slate, bg: "#eceef1" }, ...PROVINCES].map((p) => {
               const active = p.code === prov;
               return (
                 <Pressable
@@ -90,7 +90,7 @@ export default function Search() {
                   }}
                   style={[s.chip, active && { backgroundColor: p.bg, borderColor: p.acc }]}
                 >
-                  <Text style={[s.chipText, active && { color: p.acc, fontWeight: "600" }]}>{p.short}</Text>
+                  <Text style={[s.chipText, active && { color: p.acc, fontWeight: "600" }]}>{p.abbr}</Text>
                 </Pressable>
               );
             })}

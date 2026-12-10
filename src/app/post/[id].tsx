@@ -149,7 +149,7 @@ export default function PostScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={90}>
-      <Stack.Screen options={{ title: prov?.short ?? "" }} />
+      <Stack.Screen options={{ title: prov?.abbr ?? "" }} />
       <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40, flexGrow: 1, backgroundColor: C.paper }}>
         <View style={s.head}>
           <View style={{ flexDirection: "row" }}>

@@ -66,7 +66,7 @@ export default function Write() {
                     accessibilityRole="button"
                     style={[s.chip, active && { backgroundColor: p.bg, borderColor: p.acc }]}
                   >
-                    <Text style={[s.chipText, active && { color: p.acc, fontWeight: "600" }]}>{p.short}</Text>
+                    <Text style={[s.chipText, active && { color: p.acc, fontWeight: "600" }]}>{p.abbr}</Text>
                   </Pressable>
                 );
               })}
